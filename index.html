@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VibePlay Studio — Web Game Hub</title>
+  <meta name="description" content="Bộ sưu tập các game web do mình phát triển. Bấm vào game bất kỳ để chơi ngay trên trình duyệt." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="VibePlay Studio — Web Game Hub" />
+  <meta property="og:description" content="Bộ sưu tập các game web do mình phát triển. Bấm vào game bất kỳ để chơi ngay trên trình duyệt." />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+    .game-card {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .game-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.12);
+      border-color: #0F172A;
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
+    <div class="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white shadow-sm flex-shrink-0">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="6" y1="12" x2="10" y2="12" />
+            <line x1="8" y1="10" x2="8" y2="14" />
+            <circle cx="15" cy="13" r="1" />
+            <circle cx="17" cy="11" r="1" />
+            <rect x="2" y="6" width="20" height="12" rx="4" />
+          </svg>
+        </span>
+        <div class="min-w-0">
+          <h1 class="text-base font-extrabold tracking-tight text-slate-900 truncate sm:text-lg">VibePlay Studio</h1>
+          <p class="text-xs text-slate-500 truncate">Chạm vào thẻ game để mở và chơi ngay</p>
+        </div>
+      </div>
+
+      <button id="btn-open-manager" type="button" class="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-slate-800 transition-colors flex-shrink-0">
+        <span>+ Thêm / Sửa Game</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+    <!-- Search & Filter Bar -->
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="relative flex-1 max-w-md">
+        <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+        <input id="search-input" type="search" placeholder="Tìm tên game..." class="min-h-[42px] w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none" />
+      </div>
+
+      <div id="category-filters" class="flex flex-wrap gap-1.5" role="group" aria-label="Lọc thể loại">
+        <button type="button" data-cat="Tất cả" class="cat-btn rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white">Tất cả</button>
+        <button type="button" data-cat="Mô phỏng" class="cat-btn rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">Mô phỏng</button>
+        <button type="button" data-cat="Giải trí" class="cat-btn rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">Giải trí</button>
+        <button type="button" data-cat="Chiến thuật" class="cat-btn rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">Chiến thuật</button>
+      </div>
+    </div>
+
+    <!-- Games Grid -->
+    <div id="games-grid" class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"></div>
+    <p id="empty-state" class="hidden py-14 text-center text-sm text-slate-500">Không tìm thấy game nào phù hợp.</p>
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white py-5 text-center text-xs text-slate-500">
+    Chọn bất kỳ game nào để mở trực tiếp trong trình duyệt.
+  </footer>
+
+  <!-- Manager Modal: Add/Edit Games & Export index.html for GitHub Pages -->
+  <div id="manager-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="mgr-title">
+    <div class="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-200 bg-slate-900 px-5 py-3.5 text-white">
+        <div>
+          <h2 id="mgr-title" class="text-base font-bold">Quản Lý Danh Sách Game</h2>
+          <p class="text-xs text-slate-300">Thêm link game rồi bấm Xuất index.html để up lên GitHub</p>
+        </div>
+        <button id="btn-close-manager" type="button" aria-label="Đóng" class="rounded-lg px-2 py-1 text-sm font-bold text-slate-300 hover:text-white">✕</button>
+      </div>
+
+      <div class="flex-1 space-y-4 overflow-y-auto p-5">
+        <form id="add-game-form" class="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-700">Thêm game mới</p>
+          <div class="grid gap-2.5 sm:grid-cols-2">
+            <input id="inp-title" type="text" required maxlength="40" placeholder="Tên game (VD: Atelier Khởi Nghiệp)" class="min-h-[40px] rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-slate-900 focus:outline-none" />
+            <select id="inp-cat" class="min-h-[40px] rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-900 focus:border-slate-900 focus:outline-none">
+              <option value="Mô phỏng">Mô phỏng</option>
+              <option value="Giải trí">Giải trí</option>
+              <option value="Chiến thuật">Chiến thuật</option>
+            </select>
+          </div>
+          <input id="inp-url" type="url" required placeholder="Link game (VD: https://ten-cua-ban.github.io/atelier-khoi-nghiep/)" class="min-h-[40px] w-full rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-slate-900 focus:outline-none" />
+          <input id="inp-desc" type="text" required maxlength="110" placeholder="Mô tả ngắn 1 dòng..." class="min-h-[40px] w-full rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-slate-900 focus:outline-none" />
+          <div class="flex items-center gap-2">
+            <select id="inp-color" class="min-h-[40px] flex-1 rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-900">
+              <option value="from-amber-600 to-rose-700">Màu Vàng - Đỏ (Sang trọng)</option>
+              <option value="from-emerald-600 to-teal-800">Màu Xanh Ngọc</option>
+              <option value="from-indigo-600 to-violet-800">Màu Tím - Xanh</option>
+              <option value="from-slate-800 to-slate-950">Màu Đen Tối Giản</option>
+            </select>
+            <button type="submit" class="min-h-[40px] rounded-lg bg-slate-900 px-4 text-xs font-bold text-white hover:bg-slate-800">+ Thêm</button>
+          </div>
+        </form>
+
+        <div class="space-y-2">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-700">Danh sách hiện tại</p>
+          <div id="manager-list" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-5 py-3">
+        <span id="export-status" class="text-xs font-medium text-emerald-700"></span>
+        <button id="btn-export-html" type="button" class="min-h-[40px] rounded-xl bg-emerald-700 px-4 text-xs font-bold text-white hover:bg-emerald-800">
+          ⬇ Xuất file index.html để up GitHub
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'my_game_hub_v1';
+
+      // Default games list (baked into exported index.html)
+      const DEFAULT_GAMES = [
+        {
+          id: 'g_atelier',
+          title: 'Atelier Khởi Nghiệp 2D',
+          category: 'Mô phỏng',
+          desc: 'Tự lập thương hiệu thời trang, bày váy lên kệ và mở rộng chi nhánh 8 quốc gia.',
+          url: 'https://example.github.io/atelier-khoi-nghiep/',
+          gradient: 'from-amber-600 to-rose-700',
+          badge: 'Mới nhất'
+        },
+        {
+          id: 'g_sample_2',
+          title: 'Game Số 2 (Mẫu)',
+          category: 'Giải trí',
+          desc: 'Bấm "+ Thêm / Sửa Game" ở góc trên để thay bằng link game tiếp theo của bạn.',
+          url: 'https://example.github.io/game-2/',
+          gradient: 'from-emerald-600 to-teal-800',
+          badge: 'Sắp ra mắt'
+        }
+      ];
+
+      let games = loadGames();
+      let activeCategory = 'Tất cả';
+      let searchTerm = '';
+
+      function loadGames() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          }
+        } catch (e) {}
+        return JSON.parse(JSON.stringify(DEFAULT_GAMES));
+      }
+
+      function saveGames() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(games));
+        } catch (e) {}
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderGrid() {
+        const grid = document.getElementById('games-grid');
+        const empty = document.getElementById('empty-state');
+        const filtered = games.filter((g) => {
+          const matchCat = activeCategory === 'Tất cả' || g.category === activeCategory;
+          const matchSearch = !searchTerm || g.title.toLowerCase().includes(searchTerm) || g.desc.toLowerCase().includes(searchTerm);
+          return matchCat && matchSearch;
+        });
+
+        if (filtered.length === 0) {
+          grid.innerHTML = '';
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+
+        grid.innerHTML = filtered.map((g) => `
+          <a href="${escapeHtml(g.url)}" target="_blank" rel="noopener noreferrer" class="game-card group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-900">
+            <div class="relative flex h-36 items-end bg-gradient-to-br ${escapeHtml(g.gradient || 'from-slate-800 to-slate-950')} p-4 text-white">
+              <div class="absolute right-3 top-3 rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-bold backdrop-blur-sm">
+                ${escapeHtml(g.category)}
+              </div>
+              <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 backdrop-blur-sm">
+                <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="6 3 20 12 6 21 6 3" />
+                </svg>
+              </div>
+            </div>
+            <div class="flex flex-1 flex-col justify-between p-4">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <h2 class="text-base font-bold text-slate-900 group-hover:text-emerald-700 transition-colors truncate">${escapeHtml(g.title)}</h2>
+                  ${g.badge ? `<span class="rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-800 flex-shrink-0">${escapeHtml(g.badge)}</span>` : ''}
+                </div>
+                <p class="mt-1.5 text-xs leading-relaxed text-slate-600">${escapeHtml(g.desc)}</p>
+              </div>
+              <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs font-bold text-slate-900">
+                <span class="truncate text-slate-400 font-normal">${escapeHtml(g.url.replace(/^https?:\/\//, ''))}</span>
+                <span class="flex-shrink-0 text-emerald-700 group-hover:translate-x-0.5 transition-transform">Chơi ngay →</span>
+              </div>
+            </div>
+          </a>
+        `).join('');
+      }
+
+      function renderManagerList() {
+        const list = document.getElementById('manager-list');
+        list.innerHTML = games.map((g, idx) => `
+          <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white p-2.5 text-xs">
+            <div class="min-w-0 flex-1">
+              <p class="font-bold text-slate-900 truncate">${escapeHtml(g.title)} <span class="font-normal text-slate-500">(${escapeHtml(g.category)})</span></p>
+              <p class="truncate text-slate-500">${escapeHtml(g.url)}</p>
+            </div>
+            <button type="button" data-del-game="${idx}" class="rounded-lg bg-rose-50 px-2.5 py-1.5 font-bold text-rose-700 hover:bg-rose-100 flex-shrink-0">Xóa</button>
+          </div>
+        `).join('');
+      }
+
+      // Filters & search
+      document.getElementById('category-filters').addEventListener('click', (e) => {
+        const btn = e.target.closest('.cat-btn');
+        if (!btn) return;
+        activeCategory = btn.dataset.cat;
+        document.querySelectorAll('.cat-btn').forEach((b) => {
+          const active = b.dataset.cat === activeCategory;
+          b.className = active
+            ? 'cat-btn rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white'
+            : 'cat-btn rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50';
+        });
+        renderGrid();
+      });
+
+      document.getElementById('search-input').addEventListener('input', (e) => {
+        searchTerm = e.target.value.trim().toLowerCase();
+        renderGrid();
+      });
+
+      // Manager modal
+      const modal = document.getElementById('manager-modal');
+      document.getElementById('btn-open-manager').addEventListener('click', () => {
+        renderManagerList();
+        document.getElementById('export-status').textContent = '';
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+
+      function closeModal() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      document.getElementById('btn-close-manager').addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+      document.getElementById('add-game-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('inp-title').value.trim();
+        const category = document.getElementById('inp-cat').value;
+        const url = document.getElementById('inp-url').value.trim();
+        const desc = document.getElementById('inp-desc').value.trim();
+        const gradient = document.getElementById('inp-color').value;
+        if (!title || !url) return;
+
+        games.unshift({
+          id: 'g_' + Date.now(),
+          title,
+          category,
+          desc,
+          url,
+          gradient,
+          badge: 'Mới'
+        });
+        saveGames();
+        renderGrid();
+        renderManagerList();
+        e.target.reset();
+      });
+
+      document.getElementById('manager-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-del-game]');
+        if (!btn) return;
+        const idx = Number(btn.dataset.delGame);
+        games.splice(idx, 1);
+        saveGames();
+        renderGrid();
+        renderManagerList();
+      });
+
+      // Export self-contained index.html with updated DEFAULT_GAMES
+      document.getElementById('btn-export-html').addEventListener('click', () => {
+        const serialized = JSON.stringify(games, null, 8);
+        const docHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const updatedHtml = docHtml.replace(
+          /const DEFAULT_GAMES = \[[\s\S]*?\];/,
+          `const DEFAULT_GAMES = ${serialized};`
+        );
+        const blob = new Blob([updatedHtml], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        a.click();
+        URL.revokeObjectURL(url);
+        document.getElementById('export-status').textContent = 'Đã tải xuống index.html mới!';
+      });
+
+      renderGrid();
+    })();
+  </script>
+</body>
+</html>
