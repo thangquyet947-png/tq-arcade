@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VibePlay Admin</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>body{font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif;background:#f8fafc;color:#0f172a}</style>
+</head>
+<body class="min-h-screen">
+  <header class="border-b border-slate-200 bg-white"><div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-4"><div><h1 class="font-extrabold">VibePlay Admin</h1><p class="text-xs text-slate-500">Khu vực quản trị riêng tư</p></div><a href="index.html" class="text-sm font-semibold text-slate-600 hover:text-slate-900">← Về kho game</a></div></header>
+  <main class="mx-auto max-w-5xl px-4 py-8">
+    <section id="login-panel" class="mx-auto max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div class="mb-5"><div class="mb-2 text-3xl">🔐</div><h2 class="text-xl font-extrabold">Đăng nhập Admin</h2><p class="mt-1 text-sm text-slate-500">Chỉ tài khoản được cấp quyền mới có thể quản lý game.</p></div>
+      <form id="login-form" class="space-y-3"><label class="block text-sm font-semibold">Email<input id="email" type="email" required autocomplete="username" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-slate-900" /></label><label class="block text-sm font-semibold">Mật khẩu<input id="password" type="password" required autocomplete="current-password" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-slate-900" /></label><button class="w-full rounded-xl bg-slate-900 px-4 py-3 text-sm font-bold text-white hover:bg-slate-800">Đăng nhập</button></form>
+      <p id="login-message" class="mt-3 text-sm" role="status"></p>
+    </section>
+    <section id="dashboard" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-2xl font-extrabold">Quản lý kho game</h2><p id="admin-email" class="text-sm text-slate-500"></p></div><button id="logout" class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold">Đăng xuất</button></div>
+      <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+        <form id="game-form" class="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div class="flex items-center justify-between"><h3 id="form-title" class="font-extrabold">Thêm game mới</h3><button id="cancel-edit" type="button" class="hidden text-xs font-semibold text-slate-500">Hủy sửa</button></div>
+          <input id="game-id" type="hidden" />
+          <label class="block text-sm font-semibold">Tên game<input id="game-title" maxlength="40" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></label>
+          <label class="block text-sm font-semibold">Thể loại<select id="game-category" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"><option>Mô phỏng</option><option>Giải trí</option><option>Chiến thuật</option></select></label>
+          <label class="block text-sm font-semibold">Link game<input id="game-url" type="url" required placeholder="https://..." class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></label>
+          <label class="block text-sm font-semibold">Mô tả<textarea id="game-description" maxlength="110" required rows="3" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea></label>
+          <label class="block text-sm font-semibold">Màu thẻ<select id="game-gradient" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"><option value="from-amber-600 to-rose-700">Vàng - Đỏ</option><option value="from-emerald-600 to-teal-800">Xanh ngọc</option><option value="from-indigo-600 to-violet-800">Tím - Xanh</option><option value="from-slate-800 to-slate-950">Đen tối giản</option></select></label>
+          <label class="block text-sm font-semibold">Nhãn (không bắt buộc)<input id="game-badge" maxlength="24" placeholder="Mới nhất" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></label>
+          <button id="save-game" class="w-full rounded-xl bg-emerald-700 px-4 py-3 text-sm font-bold text-white hover:bg-emerald-800">+ Thêm game</button>
+          <p id="form-message" class="text-sm" role="status"></p>
+        </form>
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><div class="mb-4 flex items-center justify-between"><h3 class="font-extrabold">Danh sách game</h3><button id="refresh" class="text-xs font-bold text-slate-600">Làm mới</button></div><div id="games-list" class="space-y-3"><p class="text-sm text-slate-500">Đang tải...</p></div></section>
+      </div>
+    </section>
+    <p id="config-warning" class="mx-auto mt-5 hidden max-w-2xl rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">Chưa cấu hình Supabase. Hãy cập nhật Project URL và Publishable/anon key trong supabase-config.js.</p>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script>
+  <script>
+  (() => {
+    const $ = id => document.getElementById(id);
+    const configured = window.VIBEPLAY_SUPABASE_URL && !window.VIBEPLAY_SUPABASE_URL.includes('YOUR_') && window.VIBEPLAY_SUPABASE_KEY && !window.VIBEPLAY_SUPABASE_KEY.includes('YOUR_');
+    if (!configured || !window.supabase) { $('login-panel').classList.add('hidden'); $('config-warning').classList.remove('hidden'); return; }
+    const db = window.supabase.createClient(window.VIBEPLAY_SUPABASE_URL, window.VIBEPLAY_SUPABASE_KEY);
+    let currentUser = null;
+    function msg(id, text, ok=false) { $(id).textContent = text; $(id).className = 'mt-3 text-sm ' + (ok ? 'text-emerald-700' : 'text-rose-700'); }
+    function escapeHtml(v) { return String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function resetForm() { $('game-form').reset(); $('game-id').value=''; $('form-title').textContent='Thêm game mới'; $('save-game').textContent='+ Thêm game'; $('cancel-edit').classList.add('hidden'); }
+    async function verifyAdmin(user) {
+      const { data, error } = await db.from('vibeplay_admins').select('user_id').eq('user_id', user.id).maybeSingle();
+      if (error) throw error;
+      return !!data;
+    }
+    async function showDashboard(user) {
+      let allowed = false;
+      try { allowed = await verifyAdmin(user); } catch(e) { await db.auth.signOut(); msg('login-message','Không kiểm tra được quyền Admin: '+e.message); return; }
+      if (!allowed) { await db.auth.signOut(); $('dashboard').classList.add('hidden'); $('login-panel').classList.remove('hidden'); msg('login-message','Tài khoản này chưa được cấp quyền Admin.'); return; }
+      currentUser=user; $('login-panel').classList.add('hidden'); $('dashboard').classList.remove('hidden'); $('admin-email').textContent='Đã đăng nhập: '+user.email; await loadGames();
+    }
+    async function loadGames() {
+      const {data,error}=await db.from('games').select('*').order('created_at',{ascending:false});
+      if(error){$('games-list').innerHTML='<p class="text-sm text-rose-700">'+escapeHtml(error.message)+'</p>';return;}
+      if(!data.length){$('games-list').innerHTML='<p class="text-sm text-slate-500">Chưa có game nào.</p>';return;}
+      $('games-list').innerHTML=data.map(g=>`<article class="rounded-xl border border-slate-200 p-3"><div class="flex flex-wrap items-start justify-between gap-2"><div class="min-w-0"><h4 class="font-bold text-sm">${escapeHtml(g.title)}</h4><p class="mt-0.5 text-xs text-slate-500">${escapeHtml(g.category)} · ${escapeHtml(g.url)}</p><p class="mt-1 text-xs text-slate-600">${escapeHtml(g.description)}</p></div><div class="flex flex-shrink-0 gap-2"><button data-edit="${g.id}" class="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-bold">Sửa</button><button data-delete="${g.id}" class="rounded-lg bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700">Xóa</button></div></div></article>`).join('');
+      $('games-list').querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>{const g=data.find(x=>x.id===b.dataset.edit);$('game-id').value=g.id;$('game-title').value=g.title;$('game-category').value=g.category;$('game-url').value=g.url;$('game-description').value=g.description;$('game-gradient').value=g.gradient;$('game-badge').value=g.badge||'';$('form-title').textContent='Chỉnh sửa game';$('save-game').textContent='Lưu thay đổi';$('cancel-edit').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});}));
+      $('games-list').querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',async()=>{const g=data.find(x=>x.id===b.dataset.delete);if(!confirm('Bạn chắc chắn muốn xóa game “'+g.title+'” chứ?'))return;const {error}=await db.from('games').delete().eq('id',g.id);if(error)alert('Không xóa được: '+error.message);else await loadGames();}));
+    }
+    $('login-form').addEventListener('submit',async e=>{e.preventDefault();msg('login-message','Đang đăng nhập...',true);const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){msg('login-message','Đăng nhập thất bại: '+error.message);return;}await showDashboard(data.user);});
+    $('game-form').addEventListener('submit',async e=>{e.preventDefault();if(!currentUser)return;const id=$('game-id').value;const payload={title:$('game-title').value.trim(),category:$('game-category').value,url:$('game-url').value.trim(),description:$('game-description').value.trim(),gradient:$('game-gradient').value,badge:$('game-badge').value.trim()||null};const {error}=id?await db.from('games').update(payload).eq('id',id):await db.from('games').insert(payload);if(error){msg('form-message','Không lưu được: '+error.message);return;}msg('form-message',id?'Đã cập nhật game!':'Đã thêm game!',true);resetForm();await loadGames();});
+    $('cancel-edit').addEventListener('click',resetForm);$('refresh').addEventListener('click',loadGames);$('logout').addEventListener('click',async()=>{await db.auth.signOut();currentUser=null;$('dashboard').classList.add('hidden');$('login-panel').classList.remove('hidden');$('password').value='';msg('login-message','Bạn đã đăng xuất.',true);});
+    db.auth.getSession().then(({data})=>{if(data.session)showDashboard(data.session.user);});
+    db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){currentUser=null;$('dashboard').classList.add('hidden');$('login-panel').classList.remove('hidden');}});
+  })();
+  </script>
+</body>
+</html>
