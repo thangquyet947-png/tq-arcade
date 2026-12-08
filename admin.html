@@ -35,7 +35,10 @@
           <button id="save-game" class="w-full rounded-xl bg-emerald-700 px-4 py-3 text-sm font-bold text-white hover:bg-emerald-800">+ Thêm game</button>
           <p id="form-message" class="text-sm" role="status"></p>
         </form>
-        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><div class="mb-4 flex items-center justify-between"><h3 class="font-extrabold">Danh sách game</h3><button id="refresh" class="text-xs font-bold text-slate-600">Làm mới</button></div><div id="games-list" class="space-y-3"><p class="text-sm text-slate-500">Đang tải...</p></div></section>
+        <div class="space-y-5">
+          <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><div class="mb-4 flex items-center justify-between"><h3 class="font-extrabold">Danh sách game</h3><button id="refresh" class="text-xs font-bold text-slate-600">Làm mới</button></div><div id="games-list" class="space-y-3"><p class="text-sm text-slate-500">Đang tải...</p></div></section>
+          <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><div class="mb-4 flex items-center justify-between"><h3 class="font-extrabold">Góp ý &amp; Ý tưởng game mới</h3><button id="refresh-ideas" class="text-xs font-bold text-slate-600">Làm mới</button></div><div id="ideas-list" class="space-y-3"><p class="text-sm text-slate-500">Đang tải...</p></div></section>
+        </div>
       </div>
     </section>
     <p id="config-warning" class="mx-auto mt-5 hidden max-w-2xl rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">Chưa cấu hình Supabase. Hãy cập nhật Project URL và Publishable/anon key trong supabase-config.js.</p>
@@ -87,7 +90,7 @@
       let allowed = false;
       try { allowed = await verifyAdmin(user); } catch(e) { await db.auth.signOut(); msg('login-message','Không kiểm tra được quyền Admin: '+e.message); return; }
       if (!allowed) { await db.auth.signOut(); $('dashboard').classList.add('hidden'); $('login-panel').classList.remove('hidden'); msg('login-message','Tài khoản này chưa được cấp quyền Admin.'); return; }
-      currentUser=user; $('login-panel').classList.add('hidden'); $('dashboard').classList.remove('hidden'); $('admin-email').textContent='Đã đăng nhập: '+user.email; await loadGames();
+      currentUser=user; $('login-panel').classList.add('hidden'); $('dashboard').classList.remove('hidden'); $('admin-email').textContent='Đã đăng nhập: '+user.email; await Promise.all([loadGames(), loadIdeas()]);
     }
     async function loadGames() {
       const {data,error}=await db.from('games').select('*').order('created_at',{ascending:false});
@@ -100,6 +103,13 @@
       $('games-list').querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>{const g=data.find(x=>x.id===b.dataset.edit);$('game-id').value=g.id;$('game-title').value=g.title;$('game-category').value=g.category;$('game-url').value=g.url;$('game-cover').value=g.cover_url||'';$('game-cover-file').value='';updateCoverPreview(g.cover_url);$('game-description').value=g.description;$('game-gradient').value=g.gradient;$('game-badge').value=g.badge||'';$('form-title').textContent='Chỉnh sửa game';$('save-game').textContent='Lưu thay đổi';$('cancel-edit').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});}));
       $('games-list').querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',async()=>{const g=data.find(x=>x.id===b.dataset.delete);if(!confirm('Bạn chắc chắn muốn xóa game “'+g.title+'” chứ?'))return;const {error}=await db.from('games').delete().eq('id',g.id);if(error)alert('Không xóa được: '+error.message);else await loadGames();}));
     }
+    async function loadIdeas() {
+      const {data,error}=await db.from('game_ideas').select('*').order('created_at',{ascending:false});
+      if(error){$('ideas-list').innerHTML='<p class="text-xs text-slate-500">Chưa đọc được góp ý ('+escapeHtml(error.message)+').</p>';return;}
+      if(!data.length){$('ideas-list').innerHTML='<p class="text-sm text-slate-500">Chưa có góp ý nào.</p>';return;}
+      $('ideas-list').innerHTML=data.map(i=>`<article class="rounded-xl border border-slate-200 p-3"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><p class="text-xs font-bold text-slate-700">${escapeHtml(i.author_name||'Ẩn danh')}${i.contact?' · <span class="font-medium text-indigo-700">'+escapeHtml(i.contact)+'</span>':''} <span class="font-normal text-slate-400">· ${new Date(i.created_at).toLocaleDateString('vi-VN')}</span></p><p class="mt-1 text-sm text-slate-800">${escapeHtml(i.idea)}</p></div><button data-del-idea="${i.id}" class="flex-shrink-0 rounded-lg bg-rose-50 px-2.5 py-1 text-xs font-bold text-rose-700">Xóa</button></div></article>`).join('');
+      $('ideas-list').querySelectorAll('[data-del-idea]').forEach(b=>b.addEventListener('click',async()=>{const {error}=await db.from('game_ideas').delete().eq('id',b.dataset.delIdea);if(error)alert('Không xóa được: '+error.message);else await loadIdeas();}));
+    }
     $('cover-preview').addEventListener('error',function(){this.classList.add('hidden');});
     $('game-cover').addEventListener('input',e=>updateCoverPreview(e.target.value));
     $('game-cover-file').addEventListener('change',async e=>{
@@ -109,7 +119,7 @@
     });
     $('login-form').addEventListener('submit',async e=>{e.preventDefault();msg('login-message','Đang đăng nhập...',true);const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){msg('login-message','Đăng nhập thất bại: '+error.message);return;}await showDashboard(data.user);});
     $('game-form').addEventListener('submit',async e=>{e.preventDefault();if(!currentUser)return;const id=$('game-id').value;const payload={title:$('game-title').value.trim(),category:$('game-category').value,url:$('game-url').value.trim(),cover_url:$('game-cover').value.trim()||null,description:$('game-description').value.trim(),gradient:$('game-gradient').value,badge:$('game-badge').value.trim()||null};const {error}=id?await db.from('games').update(payload).eq('id',id):await db.from('games').insert(payload);if(error){msg('form-message','Không lưu được: '+error.message);return;}msg('form-message',id?'Đã cập nhật game!':'Đã thêm game!',true);resetForm();await loadGames();});
-    $('cancel-edit').addEventListener('click',resetForm);$('refresh').addEventListener('click',loadGames);$('logout').addEventListener('click',async()=>{await db.auth.signOut();currentUser=null;$('dashboard').classList.add('hidden');$('login-panel').classList.remove('hidden');$('password').value='';msg('login-message','Bạn đã đăng xuất.',true);});
+    $('cancel-edit').addEventListener('click',resetForm);$('refresh').addEventListener('click',loadGames);$('refresh-ideas').addEventListener('click',loadIdeas);$('logout').addEventListener('click',async()=>{await db.auth.signOut();currentUser=null;$('dashboard').classList.add('hidden');$('login-panel').classList.remove('hidden');$('password').value='';msg('login-message','Bạn đã đăng xuất.',true);});
     db.auth.getSession().then(({data})=>{if(data.session)showDashboard(data.session.user);});
     db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){currentUser=null;$('dashboard').classList.add('hidden');$('login-panel').classList.remove('hidden');}});
   })();

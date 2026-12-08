@@ -109,7 +109,31 @@
       <p class="mt-1 text-xs text-slate-500">Thử từ khóa khác hoặc chọn lại thể loại Tất cả.</p>
     </div>
 
-    <section id="author-info" class="mt-12 rounded-2xl border border-white/10 bg-slate-900/60 p-5 backdrop-blur-sm sm:p-6">
+    <section id="idea-section" class="mt-12 rounded-2xl border border-white/10 bg-slate-900/60 p-5 backdrop-blur-sm sm:p-6">
+      <div class="mb-4">
+        <p class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Góp ý &amp; Đề xuất</p>
+        <h3 class="font-display mt-0.5 text-lg font-bold text-white">Ý tưởng game mới</h3>
+        <p class="mt-1 text-sm text-slate-400">Góp ý được gửi riêng tư tới tác giả. Để lại Email/Zalo nếu bạn muốn nhận phản hồi.</p>
+      </div>
+      <form id="idea-form" class="grid gap-3 sm:grid-cols-[minmax(0,180px)_minmax(0,200px)_minmax(0,1fr)_auto] sm:items-end">
+        <div>
+          <label for="idea-name" class="block text-xs font-semibold text-slate-300">Tên bạn (tùy chọn)</label>
+          <input id="idea-name" type="text" maxlength="40" placeholder="Ẩn danh" class="mt-1.5 min-h-[42px] w-full rounded-xl border border-white/10 bg-[#0B101B] px-3.5 text-sm text-white placeholder:text-slate-500 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+        </div>
+        <div>
+          <label for="idea-contact" class="block text-xs font-semibold text-slate-300">Email / Zalo (tùy chọn)</label>
+          <input id="idea-contact" type="text" maxlength="80" placeholder="Để nhận phản hồi" class="mt-1.5 min-h-[42px] w-full rounded-xl border border-white/10 bg-[#0B101B] px-3.5 text-sm text-white placeholder:text-slate-500 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+        </div>
+        <div>
+          <label for="idea-text" class="block text-xs font-semibold text-slate-300">Ý tưởng game hoặc góp ý</label>
+          <input id="idea-text" type="text" required maxlength="300" placeholder="VD: Làm game thủ thành hoặc giải đố..." class="mt-1.5 min-h-[42px] w-full rounded-xl border border-white/10 bg-[#0B101B] px-3.5 text-sm text-white placeholder:text-slate-500 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+        </div>
+        <button id="idea-submit" type="submit" class="min-h-[42px] rounded-xl bg-emerald-600 px-5 text-xs font-bold text-white transition hover:bg-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:opacity-50">Gửi ý tưởng</button>
+      </form>
+      <p id="idea-message" class="mt-2.5 hidden text-xs" role="status"></p>
+    </section>
+
+    <section id="author-info" class="mt-6 rounded-2xl border border-white/10 bg-slate-900/60 p-5 backdrop-blur-sm sm:p-6">
       <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div class="flex items-start gap-4">
           <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 font-display text-base font-bold text-white ring-1 ring-white/20">
@@ -145,6 +169,7 @@
     const countEl = document.getElementById('games-count');
     let games = [], activeCategory = 'Tất cả', searchTerm = '';
     const configured = window.VIBEPLAY_SUPABASE_URL && !window.VIBEPLAY_SUPABASE_URL.includes('YOUR_') && window.VIBEPLAY_SUPABASE_KEY && !window.VIBEPLAY_SUPABASE_KEY.includes('YOUR_');
+    const client = configured && window.supabase ? window.supabase.createClient(window.VIBEPLAY_SUPABASE_URL, window.VIBEPLAY_SUPABASE_KEY) : null;
 
     function esc(value) {
       return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -197,12 +222,11 @@
     }
 
     async function init() {
-      if (!configured || !window.supabase) {
+      if (!client) {
         status.textContent = 'Chưa cấu hình Supabase. Hãy điền Project URL và Publishable/anon key trong supabase-config.js.';
         status.className = 'mt-6 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3.5 text-sm text-amber-200';
         return;
       }
-      const client = window.supabase.createClient(window.VIBEPLAY_SUPABASE_URL, window.VIBEPLAY_SUPABASE_KEY);
       const { data, error } = await client.from('games').select('*').order('created_at', { ascending: false });
       if (error) {
         status.textContent = 'Không tải được danh sách game: ' + error.message;
@@ -230,6 +254,28 @@
     document.getElementById('search-input').addEventListener('input', e => {
       searchTerm = e.target.value.trim().toLowerCase();
       render();
+    });
+
+    document.getElementById('idea-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const msgEl = document.getElementById('idea-message');
+      const btn = document.getElementById('idea-submit');
+      const idea = document.getElementById('idea-text').value.trim();
+      const author_name = document.getElementById('idea-name').value.trim() || null;
+      const contact = document.getElementById('idea-contact').value.trim() || null;
+      if (!client || !idea) return;
+      btn.disabled = true;
+      const { error } = await client.from('game_ideas').insert({ author_name, contact, idea });
+      btn.disabled = false;
+      msgEl.classList.remove('hidden');
+      if (error) {
+        msgEl.textContent = 'Chưa gửi được góp ý: ' + error.message;
+        msgEl.className = 'mt-2.5 text-xs text-rose-300';
+        return;
+      }
+      msgEl.textContent = 'Cảm ơn bạn! Ý tưởng đã được gửi riêng tới tác giả.';
+      msgEl.className = 'mt-2.5 text-xs text-emerald-300';
+      e.target.reset();
     });
 
     init();
