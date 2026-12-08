@@ -136,11 +136,14 @@
         countEl.textContent = `${filtered.length} / ${games.length} game`;
         countEl.classList.remove('hidden');
       }
-      grid.innerHTML = filtered.map(g => `
+      grid.innerHTML = filtered.map(g => {
+        const rawCover = String(g.cover_url || g.image_url || '').trim();
+        const cover = /^(https?:\/\/|\/|data:image\/)/i.test(rawCover) ? rawCover : '';
+        return `
         <a href="${esc(g.url)}" target="_blank" rel="noopener noreferrer" class="game-card group flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-slate-900/75 backdrop-blur-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
           <div class="relative flex h-40 items-end overflow-hidden bg-gradient-to-br ${esc(g.gradient || 'from-indigo-600 to-violet-900')} p-4 text-white">
-            <div class="card-grid-overlay pointer-events-none absolute inset-0 opacity-60"></div>
-            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent"></div>
+            ${cover ? `<img src="${esc(cover)}" alt="${esc(g.title)}" loading="lazy" class="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105" onerror="this.remove()" />` : `<div class="card-grid-overlay pointer-events-none absolute inset-0 opacity-60"></div>`}
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/15 to-transparent"></div>
             <div class="relative z-10 flex w-full items-end justify-between gap-2">
               <div class="flex h-11 w-11 items-center justify-center rounded-xl border border-white/20 bg-white/15 backdrop-blur-md transition duration-200 group-hover:scale-105 group-hover:bg-white/25">
                 <svg class="h-5 w-5 translate-x-0.5 text-white" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -169,7 +172,7 @@
             </div>
           </div>
         </a>
-      `).join('');
+      `}).join('');
     }
 
     async function init() {
