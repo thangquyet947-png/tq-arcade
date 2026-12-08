@@ -1,61 +1,163 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" class="dark">
 <head>
-  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VibePlay Admin</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TQ Arcade Admin</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <style>body{font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif;background:#f8fafc;color:#0f172a}</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0C0D10;
+      color: #EDEDEF;
+    }
+    .font-mono-ui { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
+  </style>
 </head>
-<body class="min-h-screen">
-  <header class="border-b border-slate-200 bg-white"><div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-4"><div><h1 class="font-extrabold">VibePlay Admin</h1><p class="text-xs text-slate-500">Khu vực quản trị riêng tư</p></div><a href="index.html" class="text-sm font-semibold text-slate-600 hover:text-slate-900">← Về kho game</a></div></header>
-  <main class="mx-auto max-w-5xl px-4 py-8">
-    <section id="login-panel" class="mx-auto max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <div class="mb-5"><div class="mb-2 text-3xl">🔐</div><h2 class="text-xl font-extrabold">Đăng nhập Admin</h2><p class="mt-1 text-sm text-slate-500">Chỉ tài khoản được cấp quyền mới có thể quản lý game.</p></div>
-      <form id="login-form" class="space-y-3"><label class="block text-sm font-semibold">Email<input id="email" type="email" required autocomplete="username" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-slate-900" /></label><label class="block text-sm font-semibold">Mật khẩu<input id="password" type="password" required autocomplete="current-password" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-slate-900" /></label><button class="w-full rounded-xl bg-slate-900 px-4 py-3 text-sm font-bold text-white hover:bg-slate-800">Đăng nhập</button></form>
-      <p id="login-message" class="mt-3 text-sm" role="status"></p>
-    </section>
-    <section id="dashboard" class="hidden space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-2xl font-extrabold">Quản lý kho game</h2><p id="admin-email" class="text-sm text-slate-500"></p></div><button id="logout" class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold">Đăng xuất</button></div>
-      <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-        <form id="game-form" class="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div class="flex items-center justify-between"><h3 id="form-title" class="font-extrabold">Thêm game mới</h3><button id="cancel-edit" type="button" class="hidden text-xs font-semibold text-slate-500">Hủy sửa</button></div>
-          <input id="game-id" type="hidden" />
-          <label class="block text-sm font-semibold">Tên game<input id="game-title" maxlength="40" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></label>
-          <label class="block text-sm font-semibold">Thể loại<select id="game-category" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"><option>Mô phỏng</option><option>Giải trí</option><option>Chiến thuật</option></select></label>
-          <label class="block text-sm font-semibold">Link game<input id="game-url" type="url" required placeholder="https://..." class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></label>
-          <div class="space-y-2">
-            <label class="block text-sm font-semibold">Ảnh bìa (chọn từ máy hoặc dán link)<input id="game-cover-file" type="file" accept="image/*" class="mt-1 block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-slate-700 hover:file:bg-slate-200" /></label>
-            <input id="game-cover" type="text" placeholder="Hoặc dán link ảnh https://..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-            <img id="cover-preview" alt="Xem trước ảnh bìa" class="hidden h-28 w-full rounded-xl border border-slate-200 object-cover" />
-          </div>
-          <label class="block text-sm font-semibold">Mô tả<textarea id="game-description" maxlength="110" required rows="3" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea></label>
-          <label class="block text-sm font-semibold">Màu thẻ<select id="game-gradient" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"><option value="from-amber-600 to-rose-700">Vàng - Đỏ</option><option value="from-emerald-600 to-teal-800">Xanh ngọc</option><option value="from-indigo-600 to-violet-800">Tím - Xanh</option><option value="from-slate-800 to-slate-950">Đen tối giản</option></select></label>
-          <label class="block text-sm font-semibold">Nhãn (không bắt buộc)<input id="game-badge" maxlength="24" placeholder="Mới nhất" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></label>
-          <button id="save-game" class="w-full rounded-xl bg-emerald-700 px-4 py-3 text-sm font-bold text-white hover:bg-emerald-800">+ Thêm game</button>
-          <p id="form-message" class="text-sm" role="status"></p>
-        </form>
-        <div class="space-y-5">
-          <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><div class="mb-4 flex items-center justify-between"><h3 class="font-extrabold">Danh sách game</h3><button id="refresh" class="text-xs font-bold text-slate-600">Làm mới</button></div><div id="games-list" class="space-y-3"><p class="text-sm text-slate-500">Đang tải...</p></div></section>
-          <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><div class="mb-4 flex items-center justify-between"><h3 class="font-extrabold">Góp ý &amp; Ý tưởng game mới</h3><button id="refresh-ideas" class="text-xs font-bold text-slate-600">Làm mới</button></div><div id="ideas-list" class="space-y-3"><p class="text-sm text-slate-500">Đang tải...</p></div></section>
+<body class="antialiased min-h-screen flex flex-col selection:bg-lime-300/20 selection:text-lime-200">
+  <header class="sticky top-0 z-30 border-b border-zinc-800/90 bg-[#0C0D10]/95 backdrop-blur-sm">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="flex h-8 w-8 items-center justify-center rounded-md bg-lime-300 text-zinc-950 flex-shrink-0">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/>
+            <line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/>
+            <rect x="2" y="6" width="20" height="12" rx="6"/>
+          </svg>
+        </span>
+        <div class="min-w-0">
+          <h1 class="text-sm font-bold tracking-tight text-white truncate">TQ Arcade <span class="font-mono-ui font-medium text-zinc-500">/ ADMIN</span></h1>
+        </div>
+      </div>
+      <a href="index.html" class="inline-flex min-h-[34px] items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-zinc-700 hover:text-white">
+        ← Về kho game
+      </a>
+    </div>
+  </header>
 
-          <section id="admin-idea-chat" class="hidden rounded-2xl border border-indigo-200 bg-white p-5 shadow-sm">
-            <div class="mb-3 flex items-center justify-between gap-2">
-              <div><h3 id="admin-chat-title" class="font-extrabold">Cuộc trò chuyện</h3><p id="admin-chat-subtitle" class="mt-1 text-xs text-slate-500"></p></div>
-              <button id="close-admin-chat" type="button" class="text-xs font-semibold text-slate-500 hover:text-slate-900">Đóng</button>
+  <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+    <section id="login-panel" class="mx-auto mt-10 max-w-sm rounded-xl border border-zinc-800 bg-[#13151A] p-6">
+      <div class="mb-5">
+        <h2 class="text-lg font-bold text-white">Đăng nhập quản trị</h2>
+        <p class="mt-1 text-xs text-zinc-400">Chỉ tài khoản được cấp quyền mới có thể chỉnh sửa kho game.</p>
+      </div>
+      <form id="login-form" class="space-y-3.5">
+        <label class="block text-xs font-medium text-zinc-400">
+          Email
+          <input id="email" type="email" required autocomplete="username" placeholder="admin@domain.com" class="mt-1.5 min-h-[40px] w-full rounded-lg border border-zinc-800 bg-[#0C0D10] px-3 text-sm text-zinc-100 placeholder:text-zinc-600 outline-none focus:border-zinc-600" />
+        </label>
+        <label class="block text-xs font-medium text-zinc-400">
+          Mật khẩu
+          <input id="password" type="password" required autocomplete="current-password" placeholder="••••••••" class="mt-1.5 min-h-[40px] w-full rounded-lg border border-zinc-800 bg-[#0C0D10] px-3 text-sm text-zinc-100 placeholder:text-zinc-600 outline-none focus:border-zinc-600" />
+        </label>
+        <button class="min-h-[40px] w-full rounded-lg bg-zinc-100 px-4 text-xs font-bold text-zinc-950 transition hover:bg-white">Đăng nhập</button>
+      </form>
+      <p id="login-message" class="mt-3 text-xs" role="status"></p>
+    </section>
+
+    <section id="dashboard" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-4">
+        <div>
+          <h2 class="text-xl font-bold text-white">Quản lý kho game</h2>
+          <p id="admin-email" class="font-mono-ui mt-0.5 text-xs text-lime-300"></p>
+        </div>
+        <button id="logout" class="min-h-[34px] rounded-md border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-zinc-700 hover:text-white">Đăng xuất</button>
+      </div>
+
+      <div class="grid gap-6 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:items-start">
+        <form id="game-form" class="space-y-3.5 rounded-xl border border-zinc-800 bg-[#13151A] p-5 lg:sticky lg:top-20">
+          <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+            <h3 id="form-title" class="text-sm font-bold text-white">Thêm game mới</h3>
+            <button id="cancel-edit" type="button" class="hidden text-xs font-medium text-zinc-400 hover:text-white">Hủy sửa</button>
+          </div>
+          <input id="game-id" type="hidden" />
+          <label class="block text-xs font-medium text-zinc-400">
+            Tên game
+            <input id="game-title" maxlength="40" required class="mt-1.5 min-h-[40px] w-full rounded-lg border border-zinc-800 bg-[#0C0D10] px-3 text-sm text-zinc-100 focus:border-zinc-600 focus:outline-none" />
+          </label>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <label class="block text-xs font-medium text-zinc-400">
+              Thể loại
+              <select id="game-category" class="mt-1.5 min-h-[40px] w-full rounded-lg border border-zinc-800 bg-[#0C0D10] px-2.5 text-sm text-zinc-100 focus:border-zinc-600 focus:outline-none">
+                <option>Mô phỏng</option><option>Giải trí</option><option>Chiến thuật</option>
+              </select>
+            </label>
+            <label class="block text-xs font-medium text-zinc-400">
+              Màu thẻ (dự phòng)
+              <select id="game-gradient" class="mt-1.5 min-h-[40px] w-full rounded-lg border border-zinc-800 bg-[#0C0D10] px-2.5 text-sm text-zinc-100 focus:border-zinc-600 focus:outline-none">
+                <option value="from-amber-600 to-rose-700">Vàng - Đỏ</option>
+                <option value="from-emerald-600 to-teal-800">Xanh ngọc</option>
+                <option value="from-indigo-600 to-violet-800">Tím - Xanh</option>
+                <option value="from-slate-800 to-slate-950">Đen tối giản</option>
+              </select>
+            </label>
+          </div>
+          <label class="block text-xs font-medium text-zinc-400">
+            Link game
+            <input id="game-url" type="url" required placeholder="https://..." class="mt-1.5 min-h-[40px] w-full rounded-lg border border-zinc-800 bg-[#0C0D10] px-3 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-zinc-600 focus:outline-none" />
+          </label>
+          <div class="space-y-2 rounded-lg border border-zinc-800 bg-[#0C0D10] p-3">
+            <label class="block text-xs font-medium text-zinc-400">
+              Ảnh bìa (chọn từ máy hoặc dán link)
+              <input id="game-cover-file" type="file" accept="image/*" class="mt-2 block w-full text-xs text-zinc-400 file:mr-3 file:rounded-md file:border file:border-zinc-700 file:bg-zinc-900 file:px-2.5 file:py-1.5 file:text-xs file:font-medium file:text-zinc-200 hover:file:bg-zinc-800" />
+            </label>
+            <input id="game-cover" type="text" placeholder="Hoặc dán link ảnh https://..." class="min-h-[38px] w-full rounded-md border border-zinc-800 bg-[#13151A] px-2.5 text-xs text-zinc-100 placeholder:text-zinc-600 focus:border-zinc-600 focus:outline-none" />
+            <img id="cover-preview" alt="Xem trước ảnh bìa" class="hidden aspect-video w-full rounded-md border border-zinc-800 object-cover" />
+          </div>
+          <label class="block text-xs font-medium text-zinc-400">
+            Mô tả
+            <textarea id="game-description" maxlength="110" required rows="3" class="mt-1.5 w-full rounded-lg border border-zinc-800 bg-[#0C0D10] px-3 py-2 text-sm text-zinc-100 focus:border-zinc-600 focus:outline-none"></textarea>
+          </label>
+          <label class="block text-xs font-medium text-zinc-400">
+            Nhãn (không bắt buộc)
+            <input id="game-badge" maxlength="24" placeholder="Mới nhất" class="mt-1.5 min-h-[40px] w-full rounded-lg border border-zinc-800 bg-[#0C0D10] px-3 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-zinc-600 focus:outline-none" />
+          </label>
+          <button id="save-game" class="min-h-[42px] w-full rounded-lg bg-lime-300 px-4 text-xs font-bold text-zinc-950 transition hover:bg-lime-200">+ Thêm game</button>
+          <p id="form-message" class="text-xs" role="status"></p>
+        </form>
+
+        <div class="space-y-6">
+          <section class="rounded-xl border border-zinc-800 bg-[#13151A] p-5">
+            <div class="mb-4 flex items-center justify-between border-b border-zinc-800 pb-3">
+              <h3 class="text-sm font-bold text-white">Danh sách game</h3>
+              <button id="refresh" class="rounded-md border border-zinc-800 bg-[#0C0D10] px-2.5 py-1 text-xs font-medium text-zinc-300 hover:border-zinc-700 hover:text-white">Làm mới</button>
             </div>
-            <div id="admin-chat-messages" class="max-h-80 space-y-3 overflow-y-auto rounded-xl bg-slate-50 p-3"></div>
-            <form id="admin-chat-form" class="mt-3 flex gap-2">
-              <input id="admin-chat-input" type="text" maxlength="1000" required placeholder="Viết phản hồi cho người chơi..." class="min-w-0 flex-1 rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
-              <button id="admin-chat-send" type="submit" class="rounded-xl bg-indigo-700 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-800">Gửi phản hồi</button>
-            </form>
-            <p id="admin-chat-status" class="mt-2 text-xs text-slate-500" role="status"></p>
+            <div id="games-list" class="space-y-2.5"><p class="text-xs text-zinc-500">Đang tải...</p></div>
+          </section>
+
+          <section class="rounded-xl border border-zinc-800 bg-[#13151A] p-5">
+            <div class="mb-4 flex items-center justify-between border-b border-zinc-800 pb-3">
+              <h3 class="text-sm font-bold text-white">Góp ý &amp; Ý tưởng game mới</h3>
+              <button id="refresh-ideas" class="rounded-md border border-zinc-800 bg-[#0C0D10] px-2.5 py-1 text-xs font-medium text-zinc-300 hover:border-zinc-700 hover:text-white">Làm mới</button>
+            </div>
+            <div id="ideas-list" class="space-y-2.5"><p class="text-xs text-zinc-500">Đang tải...</p></div>
+            <div id="admin-chat" class="mt-4 hidden rounded-lg border border-zinc-800 bg-[#0C0D10] p-3.5">
+              <div class="mb-2.5 flex items-center justify-between gap-2 border-b border-zinc-800 pb-2">
+                <h4 id="admin-chat-title" class="truncate text-xs font-semibold text-zinc-100">Trò chuyện</h4>
+                <div class="flex items-center gap-2 flex-shrink-0">
+                  <button id="admin-chat-refresh" type="button" class="text-xs text-zinc-400 hover:text-white">Tải lại</button>
+                  <button id="admin-chat-close" type="button" class="text-xs text-zinc-400 hover:text-white">Đóng</button>
+                </div>
+              </div>
+              <div id="admin-chat-messages" class="max-h-64 space-y-2 overflow-y-auto pr-1"></div>
+              <form id="admin-chat-form" class="mt-3 flex gap-2">
+                <input id="admin-chat-input" type="text" maxlength="1000" required placeholder="Nhập phản hồi..." class="min-h-[38px] min-w-0 flex-1 rounded-lg border border-zinc-800 bg-[#13151A] px-3 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-zinc-600 focus:outline-none" />
+                <button id="admin-chat-send" type="submit" class="min-h-[38px] rounded-lg bg-lime-300 px-3.5 text-xs font-bold text-zinc-950 transition hover:bg-lime-200">Gửi</button>
+              </form>
+              <p id="admin-chat-status" class="mt-2 text-[11px] text-zinc-500" role="status"></p>
+            </div>
           </section>
         </div>
       </div>
     </section>
-    <p id="config-warning" class="mx-auto mt-5 hidden max-w-2xl rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">Chưa cấu hình Supabase. Hãy cập nhật Project URL và Publishable/anon key trong supabase-config.js.</p>
+
+    <p id="config-warning" class="mx-auto mt-6 hidden max-w-2xl rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-200">Chưa cấu hình Supabase. Hãy cập nhật Project URL và Publishable/anon key trong supabase-config.js.</p>
   </main>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script>
   <script>
   (() => {
@@ -63,9 +165,10 @@
     const configured = window.VIBEPLAY_SUPABASE_URL && !window.VIBEPLAY_SUPABASE_URL.includes('YOUR_') && window.VIBEPLAY_SUPABASE_KEY && !window.VIBEPLAY_SUPABASE_KEY.includes('YOUR_');
     if (!configured || !window.supabase) { $('login-panel').classList.add('hidden'); $('config-warning').classList.remove('hidden'); return; }
     const db = window.supabase.createClient(window.VIBEPLAY_SUPABASE_URL, window.VIBEPLAY_SUPABASE_KEY);
-    let currentUser = null;
+    let currentUser = null, activeAdminIdea = null;
     const isValidCover = v => /^(https?:\/\/|\/|data:image\/)/i.test(String(v || '').trim());
-    function msg(id, text, ok=false) { $(id).textContent = text; $(id).className = 'mt-3 text-sm ' + (ok ? 'text-emerald-700' : 'text-rose-700'); }
+    const formatDate = v => new Date(v).toLocaleString('vi-VN');
+    function msg(id, text, ok=false) { $(id).textContent = text; $(id).className = 'mt-3 text-xs font-medium ' + (ok ? 'text-lime-300' : 'text-rose-400'); }
     function escapeHtml(v) { return String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
     function updateCoverPreview(url) {
       const clean = (url || '').trim(), img = $('cover-preview');
@@ -103,54 +206,61 @@
       let allowed = false;
       try { allowed = await verifyAdmin(user); } catch(e) { await db.auth.signOut(); msg('login-message','Không kiểm tra được quyền Admin: '+e.message); return; }
       if (!allowed) { await db.auth.signOut(); $('dashboard').classList.add('hidden'); $('login-panel').classList.remove('hidden'); msg('login-message','Tài khoản này chưa được cấp quyền Admin.'); return; }
-      currentUser=user; $('login-panel').classList.add('hidden'); $('dashboard').classList.remove('hidden'); $('admin-email').textContent='Đã đăng nhập: '+user.email; await Promise.all([loadGames(), loadIdeas()]);
+      currentUser=user; $('login-panel').classList.add('hidden'); $('dashboard').classList.remove('hidden'); $('admin-email').textContent='ADMIN · '+user.email; await Promise.all([loadGames(), loadIdeas()]);
     }
     async function loadGames() {
       const {data,error}=await db.from('games').select('*').order('created_at',{ascending:false});
-      if(error){$('games-list').innerHTML='<p class="text-sm text-rose-700">'+escapeHtml(error.message)+'</p>';return;}
-      if(!data.length){$('games-list').innerHTML='<p class="text-sm text-slate-500">Chưa có game nào.</p>';return;}
+      if(error){$('games-list').innerHTML='<p class="text-xs text-rose-400">'+escapeHtml(error.message)+'</p>';return;}
+      if(!data.length){$('games-list').innerHTML='<p class="text-xs text-zinc-500">Chưa có game nào.</p>';return;}
       $('games-list').innerHTML=data.map(g=>{
         const cover = isValidCover(g.cover_url) ? g.cover_url.trim() : '';
-        return `<article class="rounded-xl border border-slate-200 p-3"><div class="flex flex-wrap items-start justify-between gap-3"><div class="flex min-w-0 flex-1 items-start gap-3">${cover?`<img src="${escapeHtml(cover)}" alt="" class="h-12 w-16 flex-shrink-0 rounded-lg border border-slate-200 object-cover" onerror="this.remove()" />`:''}<div class="min-w-0"><h4 class="font-bold text-sm">${escapeHtml(g.title)}</h4><p class="mt-0.5 text-xs text-slate-500">${escapeHtml(g.category)} · ${escapeHtml(g.url)}</p><p class="mt-1 text-xs text-slate-600">${escapeHtml(g.description)}</p></div></div><div class="flex flex-shrink-0 gap-2"><button data-edit="${g.id}" class="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-bold">Sửa</button><button data-delete="${g.id}" class="rounded-lg bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700">Xóa</button></div></div></article>`;
+        return `<article class="rounded-lg border border-zinc-800 bg-[#0C0D10] p-3"><div class="flex flex-wrap items-start justify-between gap-3"><div class="flex min-w-0 flex-1 items-start gap-3">${cover?`<img src="${escapeHtml(cover)}" alt="" class="h-12 w-20 flex-shrink-0 rounded border border-zinc-800 object-cover" onerror="this.remove()" />`:`<div class="h-12 w-20 flex-shrink-0 rounded bg-gradient-to-br ${escapeHtml(g.gradient||'from-zinc-800 to-zinc-950')} border border-zinc-800"></div>`}<div class="min-w-0"><div class="flex items-center gap-2"><h4 class="truncate text-sm font-bold text-zinc-100">${escapeHtml(g.title)}</h4><span class="font-mono-ui rounded border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 text-[10px] text-zinc-400">${escapeHtml(g.category)}</span></div><p class="font-mono-ui mt-0.5 truncate text-[11px] text-zinc-500">${escapeHtml(g.url)}</p><p class="mt-1 line-clamp-1 text-xs text-zinc-400">${escapeHtml(g.description)}</p></div></div><div class="flex flex-shrink-0 gap-1.5"><button data-edit="${g.id}" class="rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-xs font-medium text-zinc-200 hover:border-zinc-700 hover:text-white">Sửa</button><button data-delete="${g.id}" class="rounded-md border border-rose-500/20 bg-rose-500/10 px-2.5 py-1 text-xs font-medium text-rose-300 hover:bg-rose-500/20">Xóa</button></div></div></article>`;
       }).join('');
       $('games-list').querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>{const g=data.find(x=>x.id===b.dataset.edit);$('game-id').value=g.id;$('game-title').value=g.title;$('game-category').value=g.category;$('game-url').value=g.url;$('game-cover').value=g.cover_url||'';$('game-cover-file').value='';updateCoverPreview(g.cover_url);$('game-description').value=g.description;$('game-gradient').value=g.gradient;$('game-badge').value=g.badge||'';$('form-title').textContent='Chỉnh sửa game';$('save-game').textContent='Lưu thay đổi';$('cancel-edit').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});}));
       $('games-list').querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',async()=>{const g=data.find(x=>x.id===b.dataset.delete);if(!confirm('Bạn chắc chắn muốn xóa game “'+g.title+'” chứ?'))return;const {error}=await db.from('games').delete().eq('id',g.id);if(error)alert('Không xóa được: '+error.message);else await loadGames();}));
     }
-    let activeAdminIdea = null;
-    function adminChatStatus(text, ok=false) {
+    function setChatStatus(text, ok=true) {
       $('admin-chat-status').textContent = text;
-      $('admin-chat-status').className = 'mt-2 text-xs ' + (ok ? 'text-emerald-700' : 'text-rose-700');
+      $('admin-chat-status').className = 'mt-2 text-[11px] ' + (ok ? 'text-zinc-500' : 'text-rose-400');
     }
-    async function openAdminConversation(idea) {
+    async function openAdminChat(idea) {
+      if (!idea) return;
       activeAdminIdea = idea;
-      $('admin-idea-chat').classList.remove('hidden');
-      $('admin-chat-title').textContent = 'Trả lời: ' + (idea.author_name || 'Ẩn danh');
-      $('admin-chat-subtitle').textContent = idea.idea;
-      $('admin-chat-messages').innerHTML = `<div class="flex justify-start"><div class="max-w-[90%] rounded-xl bg-slate-200 px-3 py-2 text-sm text-slate-800"><p class="mb-1 text-[10px] font-bold uppercase text-slate-500">Góp ý ban đầu · ${new Date(idea.created_at).toLocaleString('vi-VN')}</p>${escapeHtml(idea.idea)}</div></div>`;
-      if (!idea.visitor_token) {
-        $('admin-chat-form').classList.add('hidden');
-        adminChatStatus('Góp ý này được gửi trước khi bật lịch sử trò chuyện nên không thể liên kết để người chơi xem phản hồi.');
-        return;
-      }
-      $('admin-chat-form').classList.remove('hidden');
-      const {data,error}=await db.from('game_idea_messages').select('*').eq('idea_id',idea.id).order('created_at',{ascending:true});
-      if(error){adminChatStatus('Không tải được tin nhắn: '+error.message);return;}
-      (data||[]).forEach(m=>{
-        const isAdmin=m.sender==='admin';
-        $('admin-chat-messages').insertAdjacentHTML('beforeend',`<div class="flex ${isAdmin?'justify-end':'justify-start'}"><div class="max-w-[90%] rounded-xl ${isAdmin?'bg-indigo-100 text-indigo-950':'bg-slate-200 text-slate-800'} px-3 py-2 text-sm"><p class="mb-1 text-[10px] font-bold uppercase ${isAdmin?'text-indigo-700':'text-slate-500'}">${isAdmin?'Admin':'Người chơi'} · ${new Date(m.created_at).toLocaleString('vi-VN')}</p>${escapeHtml(m.message)}</div></div>`);
+      $('admin-chat').classList.remove('hidden');
+      $('admin-chat-title').textContent = (idea.author_name || 'Ẩn danh') + ': ' + (idea.idea.length > 42 ? idea.idea.slice(0, 42) + '…' : idea.idea);
+      const box = $('admin-chat-messages');
+      box.innerHTML = `<div class="flex justify-start"><div class="max-w-[90%] rounded-lg border border-zinc-800 bg-[#13151A] px-3 py-2 text-xs text-zinc-100"><p class="font-mono-ui mb-1 text-[10px] text-zinc-500">${escapeHtml((idea.author_name || 'KHÁCH').toUpperCase())} · ${formatDate(idea.created_at)}</p>${escapeHtml(idea.idea)}</div></div>`;
+      const { data, error } = await db.from('game_idea_messages').select('*').eq('idea_id', idea.id).order('created_at', { ascending: true });
+      if (error) { setChatStatus('Không tải được tin nhắn: ' + error.message, false); return; }
+      (data || []).forEach(m => {
+        const isAdmin = m.sender === 'admin';
+        box.insertAdjacentHTML('beforeend', `<div class="flex ${isAdmin ? 'justify-end' : 'justify-start'}"><div class="max-w-[90%] rounded-lg px-3 py-2 text-xs ${isAdmin ? 'border border-lime-300/30 bg-lime-300/10 text-lime-100' : 'border border-zinc-800 bg-[#13151A] text-zinc-100'}"><p class="font-mono-ui mb-1 text-[10px] ${isAdmin ? 'text-lime-300' : 'text-zinc-500'}">${isAdmin ? 'ADMIN' : escapeHtml((idea.author_name || 'KHÁCH').toUpperCase())} · ${formatDate(m.created_at)}</p>${escapeHtml(m.message)}</div></div>`);
       });
-      $('admin-chat-messages').scrollTop=$('admin-chat-messages').scrollHeight;
-      adminChatStatus('Bạn đang trả lời cuộc trò chuyện này.',true);
+      box.scrollTop = box.scrollHeight;
+      setChatStatus('Phản hồi sẽ hiển thị ngay trong mục Lịch sử góp ý của người gửi.');
     }
     async function loadIdeas() {
       const {data,error}=await db.from('game_ideas').select('*').order('created_at',{ascending:false});
-      if(error){$('ideas-list').innerHTML='<p class="text-xs text-rose-700">Chưa đọc được góp ý ('+escapeHtml(error.message)+').</p>';return;}
-      if(!data.length){$('ideas-list').innerHTML='<p class="text-sm text-slate-500">Chưa có góp ý nào.</p>';return;}
-      $('ideas-list').innerHTML=data.map(i=>`<article class="rounded-xl border border-slate-200 p-3"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><p class="text-xs font-bold text-slate-700">${escapeHtml(i.author_name||'Ẩn danh')}${i.contact?' · <span class="font-medium text-indigo-700">'+escapeHtml(i.contact)+'</span>':''} <span class="font-normal text-slate-400">· ${new Date(i.created_at).toLocaleDateString('vi-VN')}</span></p><p class="mt-1 text-sm text-slate-800">${escapeHtml(i.idea)}</p></div><div class="flex flex-shrink-0 gap-2"><button data-open-idea="${i.id}" class="rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-700">Trả lời</button><button data-del-idea="${i.id}" class="rounded-lg bg-rose-50 px-2.5 py-1 text-xs font-bold text-rose-700">Xóa</button></div></div></article>`).join('');
-      $('ideas-list').querySelectorAll('[data-open-idea]').forEach(b=>b.addEventListener('click',()=>openAdminConversation(data.find(x=>String(x.id)===b.dataset.openIdea))));
-      $('ideas-list').querySelectorAll('[data-del-idea]').forEach(b=>b.addEventListener('click',async()=>{const {error}=await db.from('game_ideas').delete().eq('id',b.dataset.delIdea);if(error)alert('Không xóa được: '+error.message);else {if(activeAdminIdea && String(activeAdminIdea.id)===b.dataset.delIdea){$('admin-idea-chat').classList.add('hidden');activeAdminIdea=null;} await loadIdeas();}}));
+      if(error){$('ideas-list').innerHTML='<p class="text-xs text-zinc-500">Chưa đọc được góp ý ('+escapeHtml(error.message)+').</p>';return;}
+      if(!data.length){$('ideas-list').innerHTML='<p class="text-xs text-zinc-500">Chưa có góp ý nào.</p>';return;}
+      $('ideas-list').innerHTML=data.map(i=>`<article class="rounded-lg border border-zinc-800 bg-[#0C0D10] p-3"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><p class="text-xs font-semibold text-zinc-200">${escapeHtml(i.author_name||'Ẩn danh')}${i.contact?' · <span class="font-mono-ui font-normal text-lime-300">'+escapeHtml(i.contact)+'</span>':''} <span class="font-mono-ui font-normal text-zinc-500">· ${new Date(i.created_at).toLocaleDateString('vi-VN')}</span></p><p class="mt-1 text-xs text-zinc-300">${escapeHtml(i.idea)}</p></div><div class="flex flex-shrink-0 gap-1.5"><button data-chat-idea="${i.id}" class="rounded-md border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-xs font-medium text-zinc-200 hover:border-zinc-500 hover:text-white">Chat</button><button data-del-idea="${i.id}" class="rounded-md border border-rose-500/20 bg-rose-500/10 px-2.5 py-1 text-xs font-medium text-rose-300 hover:bg-rose-500/20">Xóa</button></div></div></article>`).join('');
+      $('ideas-list').querySelectorAll('[data-chat-idea]').forEach(b=>b.addEventListener('click',()=>openAdminChat(data.find(x=>String(x.id)===b.dataset.chatIdea))));
+      $('ideas-list').querySelectorAll('[data-del-idea]').forEach(b=>b.addEventListener('click',async()=>{const id=b.dataset.delIdea;const {error}=await db.from('game_ideas').delete().eq('id',id);if(error)alert('Không xóa được: '+error.message);else{if(activeAdminIdea&&String(activeAdminIdea.id)===id){activeAdminIdea=null;$('admin-chat').classList.add('hidden');}await loadIdeas();}}));
     }
-
+    $('admin-chat-form').addEventListener('submit',async e=>{
+      e.preventDefault();
+      if(!currentUser||!activeAdminIdea)return;
+      const input=$('admin-chat-input'), btn=$('admin-chat-send'), message=input.value.trim();
+      if(!message)return;
+      btn.disabled=true;
+      const {error}=await db.from('game_idea_messages').insert({idea_id:activeAdminIdea.id,visitor_token:activeAdminIdea.visitor_token||null,sender:'admin',message});
+      btn.disabled=false;
+      if(error){setChatStatus('Chưa gửi được: '+error.message,false);return;}
+      input.value='';
+      await openAdminChat(activeAdminIdea);
+    });
+    $('admin-chat-close').addEventListener('click',()=>{activeAdminIdea=null;$('admin-chat').classList.add('hidden');});
+    $('admin-chat-refresh').addEventListener('click',()=>{if(activeAdminIdea)openAdminChat(activeAdminIdea);});
     $('cover-preview').addEventListener('error',function(){this.classList.add('hidden');});
     $('game-cover').addEventListener('input',e=>updateCoverPreview(e.target.value));
     $('game-cover-file').addEventListener('change',async e=>{
@@ -158,24 +268,6 @@
       try { const dataUrl=await resizeCoverFile(file); $('game-cover').value=dataUrl; updateCoverPreview(dataUrl); }
       catch(err) { msg('form-message', err.message); }
     });
-
-    $('admin-chat-form').addEventListener('submit',async e=>{
-      e.preventDefault();
-      if(!activeAdminIdea || !activeAdminIdea.visitor_token) return;
-      const input=$('admin-chat-input'), button=$('admin-chat-send'), message=input.value.trim();
-      if(!message) return;
-      button.disabled=true;
-      const {error}=await db.from('game_idea_messages').insert({
-        idea_id:activeAdminIdea.id, visitor_token:activeAdminIdea.visitor_token, sender:'admin', message
-      });
-      button.disabled=false;
-      if(error){adminChatStatus('Không gửi được phản hồi: '+error.message);return;}
-      input.value='';
-      await openAdminConversation(activeAdminIdea);
-      adminChatStatus('Đã gửi phản hồi. Người chơi có thể xem khi mở lại website.',true);
-    });
-    $('close-admin-chat').addEventListener('click',()=>$('admin-idea-chat').classList.add('hidden'));
-
     $('login-form').addEventListener('submit',async e=>{e.preventDefault();msg('login-message','Đang đăng nhập...',true);const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){msg('login-message','Đăng nhập thất bại: '+error.message);return;}await showDashboard(data.user);});
     $('game-form').addEventListener('submit',async e=>{e.preventDefault();if(!currentUser)return;const id=$('game-id').value;const payload={title:$('game-title').value.trim(),category:$('game-category').value,url:$('game-url').value.trim(),cover_url:$('game-cover').value.trim()||null,description:$('game-description').value.trim(),gradient:$('game-gradient').value,badge:$('game-badge').value.trim()||null};const {error}=id?await db.from('games').update(payload).eq('id',id):await db.from('games').insert(payload);if(error){msg('form-message','Không lưu được: '+error.message);return;}msg('form-message',id?'Đã cập nhật game!':'Đã thêm game!',true);resetForm();await loadGames();});
     $('cancel-edit').addEventListener('click',resetForm);$('refresh').addEventListener('click',loadGames);$('refresh-ideas').addEventListener('click',loadIdeas);$('logout').addEventListener('click',async()=>{await db.auth.signOut();currentUser=null;$('dashboard').classList.add('hidden');$('login-panel').classList.remove('hidden');$('password').value='';msg('login-message','Bạn đã đăng xuất.',true);});

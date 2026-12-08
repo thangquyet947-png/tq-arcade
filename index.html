@@ -8,91 +8,80 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
   <style>
     :root { color-scheme: dark; }
+    html { scroll-behavior: smooth; }
     body {
       font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #090D16;
-      background-image:
-        radial-gradient(ellipse 80% 50% at 50% -15%, rgba(99, 102, 241, 0.22), transparent),
-        radial-gradient(ellipse 50% 40% at 85% 10%, rgba(16, 185, 129, 0.10), transparent);
-      color: #F1F5F9;
+      background-color: #0C0D10;
+      color: #EDEDEF;
     }
-    .font-display { font-family: 'Space Grotesk', Inter, sans-serif; }
+    .font-mono-ui { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
     .game-card {
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+      transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
     }
     .game-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 20px 40px -15px rgba(99, 102, 241, 0.22);
-      border-color: rgba(129, 140, 248, 0.45);
-    }
-    .card-grid-overlay {
-      background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
-      background-size: 16px 16px;
+      transform: translateY(-2px);
+      border-color: #3F4451;
+      background-color: #17191F;
     }
     @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
       .game-card, .game-card * { transition: none !important; transform: none !important; }
     }
   </style>
 </head>
-<body class="antialiased min-h-screen flex flex-col selection:bg-indigo-500/30 selection:text-indigo-200">
-  <header class="sticky top-0 z-30 border-b border-white/10 bg-[#090D16]/80 backdrop-blur-md">
-    <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
-      <a href="#" class="flex items-center gap-3 min-w-0 group focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 rounded-xl">
-        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-500/25 flex-shrink-0 ring-1 ring-white/20">
-          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<body class="antialiased min-h-screen flex flex-col selection:bg-lime-300/20 selection:text-lime-200">
+  <header class="sticky top-0 z-30 border-b border-zinc-800/90 bg-[#0C0D10]/95 backdrop-blur-sm">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+      <a href="#" class="flex items-center gap-2.5 min-w-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 rounded-md">
+        <span class="flex h-8 w-8 items-center justify-center rounded-md bg-lime-300 text-zinc-950 flex-shrink-0">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/>
             <line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/>
             <rect x="2" y="6" width="20" height="12" rx="6"/>
           </svg>
         </span>
-        <div class="min-w-0">
-          <h1 class="font-display text-lg font-bold tracking-tight text-white truncate sm:text-xl">TQ Arcade</h1>
-          <p class="text-xs text-slate-400 truncate">Web Game Hub</p>
-        </div>
+        <span class="text-base font-bold tracking-tight text-zinc-100 truncate">TQ Arcade</span>
       </a>
-      <a href="admin.html" class="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-semibold text-slate-300 transition hover:border-white/20 hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
-        <svg class="h-3.5 w-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
-          <circle cx="12" cy="12" r="3"/>
-        </svg>
+      <nav class="hidden items-center gap-6 sm:flex text-xs font-medium text-zinc-400" aria-label="Điều hướng">
+        <a href="#games-grid" class="transition hover:text-zinc-100">Kho game</a>
+        <a href="#idea-section" class="transition hover:text-zinc-100">Góp ý</a>
+        <a href="#author-info" class="transition hover:text-zinc-100">Tác giả</a>
+      </nav>
+      <a href="admin.html" class="inline-flex min-h-[34px] items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-zinc-700 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400">
         Admin
       </a>
     </div>
   </header>
 
-  <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-7 sm:px-6 sm:py-10">
-    <section class="mb-7 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+  <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+    <section class="mb-7 flex flex-col gap-3 border-b border-zinc-800/80 pb-6 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <div class="inline-flex items-center gap-2 rounded-full border border-indigo-400/25 bg-indigo-500/10 px-3 py-1 text-xs font-medium text-indigo-300">
-          <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
-          Chơi trực tiếp trên trình duyệt
-        </div>
-        <h2 class="font-display mt-3 text-2xl font-bold tracking-tight text-white sm:text-3xl">Kho game của TQ Arcade</h2>
-        <p class="mt-1 text-sm text-slate-400">Chọn một tựa game bên dưới để mở và chơi ngay, không cần cài đặt.</p>
+        <h1 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">Kho game trình duyệt</h1>
+        <p class="mt-1.5 text-sm text-zinc-400">Chọn tựa game bên dưới để chơi trực tiếp, không cần cài đặt.</p>
       </div>
-      <div id="games-count" class="hidden self-start sm:self-end rounded-xl border border-white/10 bg-white/5 px-3.5 py-2 text-xs font-semibold text-slate-300"></div>
+      <div id="games-count" class="font-mono-ui hidden self-start sm:self-end text-xs font-medium text-zinc-400"></div>
     </section>
 
-    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-white/10 bg-slate-900/60 p-3 backdrop-blur-sm">
-      <div class="relative flex-1 sm:max-w-sm">
-        <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="relative flex-1 sm:max-w-xs">
+        <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
         </svg>
-        <input id="search-input" type="search" aria-label="Tìm tên game" placeholder="Tìm tên game hoặc mô tả..." class="min-h-[44px] w-full rounded-xl border border-white/10 bg-[#0B101B] pl-10 pr-3.5 text-sm text-white placeholder:text-slate-500 transition focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+        <input id="search-input" type="search" aria-label="Tìm tên game" placeholder="Tìm game..." class="min-h-[40px] w-full rounded-lg border border-zinc-800 bg-[#14161B] pl-9 pr-3 text-sm text-zinc-100 placeholder:text-zinc-500 transition focus:border-zinc-600 focus:outline-none" />
       </div>
-      <div id="category-filters" class="flex flex-wrap gap-2" role="group" aria-label="Lọc thể loại">
-        <button type="button" data-cat="Tất cả" class="cat-btn min-h-[40px] rounded-xl bg-indigo-500 px-4 py-2 text-xs font-bold text-white shadow-lg shadow-indigo-500/25 transition">Tất cả</button>
-        <button type="button" data-cat="Mô phỏng" class="cat-btn min-h-[40px] rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-300 transition hover:bg-white/10 hover:text-white">Mô phỏng</button>
-        <button type="button" data-cat="Giải trí" class="cat-btn min-h-[40px] rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-300 transition hover:bg-white/10 hover:text-white">Giải trí</button>
-        <button type="button" data-cat="Chiến thuật" class="cat-btn min-h-[40px] rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-300 transition hover:bg-white/10 hover:text-white">Chiến thuật</button>
+      <div id="category-filters" class="flex flex-wrap gap-1.5" role="group" aria-label="Lọc thể loại">
+        <button type="button" data-cat="Tất cả" class="cat-btn min-h-[38px] rounded-lg bg-zinc-100 px-3.5 py-1.5 text-xs font-semibold text-zinc-950 transition">Tất cả</button>
+        <button type="button" data-cat="Mô phỏng" class="cat-btn min-h-[38px] rounded-lg border border-zinc-800 bg-[#14161B] px-3.5 py-1.5 text-xs font-medium text-zinc-400 transition hover:border-zinc-700 hover:text-zinc-100">Mô phỏng</button>
+        <button type="button" data-cat="Giải trí" class="cat-btn min-h-[38px] rounded-lg border border-zinc-800 bg-[#14161B] px-3.5 py-1.5 text-xs font-medium text-zinc-400 transition hover:border-zinc-700 hover:text-zinc-100">Giải trí</button>
+        <button type="button" data-cat="Chiến thuật" class="cat-btn min-h-[38px] rounded-lg border border-zinc-800 bg-[#14161B] px-3.5 py-1.5 text-xs font-medium text-zinc-400 transition hover:border-zinc-700 hover:text-zinc-100">Chiến thuật</button>
       </div>
     </div>
 
-    <div id="connection-status" class="mt-6 flex items-center gap-3 rounded-2xl border border-white/10 bg-slate-900/70 px-4 py-3.5 text-sm text-slate-300">
-      <svg class="h-4 w-4 animate-spin text-indigo-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <div id="connection-status" class="mt-6 flex items-center gap-2.5 rounded-lg border border-zinc-800 bg-[#14161B] px-4 py-3 text-sm text-zinc-400">
+      <svg class="h-4 w-4 animate-spin text-zinc-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"/>
         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v3a5 5 0 0 0-5 5H4z"/>
       </svg>
@@ -101,89 +90,79 @@
 
     <div id="games-grid" class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"></div>
 
-    <div id="empty-state" class="hidden rounded-2xl border border-dashed border-white/10 bg-slate-900/30 py-16 text-center">
-      <svg class="mx-auto h-10 w-10 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
-      </svg>
-      <p class="mt-3 text-sm font-medium text-slate-300">Không tìm thấy game nào phù hợp.</p>
-      <p class="mt-1 text-xs text-slate-500">Thử từ khóa khác hoặc chọn lại thể loại Tất cả.</p>
+    <div id="empty-state" class="hidden mt-6 rounded-lg border border-dashed border-zinc-800 py-14 text-center">
+      <p class="text-sm font-medium text-zinc-300">Không tìm thấy game nào phù hợp.</p>
+      <p class="mt-1 text-xs text-zinc-500">Thử từ khóa khác hoặc chọn lại thể loại Tất cả.</p>
     </div>
 
-    <section id="idea-section" class="mt-12 rounded-2xl border border-white/10 bg-slate-900/60 p-5 backdrop-blur-sm sm:p-6">
-      <div class="mb-4">
-        <p class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Góp ý &amp; Đề xuất</p>
-        <h3 class="font-display mt-0.5 text-lg font-bold text-white">Ý tưởng game mới</h3>
-        <p class="mt-1 text-sm text-slate-400">Góp ý được gửi riêng tư tới tác giả. Để lại Email/Zalo nếu bạn muốn nhận phản hồi.</p>
-      </div>
-      <form id="idea-form" class="grid gap-3 sm:grid-cols-[minmax(0,180px)_minmax(0,200px)_minmax(0,1fr)_auto] sm:items-end">
-        <div>
-          <label for="idea-name" class="block text-xs font-semibold text-slate-300">Tên bạn (tùy chọn)</label>
-          <input id="idea-name" type="text" maxlength="40" placeholder="Ẩn danh" class="mt-1.5 min-h-[42px] w-full rounded-xl border border-white/10 bg-[#0B101B] px-3.5 text-sm text-white placeholder:text-slate-500 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
-        </div>
-        <div>
-          <label for="idea-contact" class="block text-xs font-semibold text-slate-300">Email / Zalo (tùy chọn)</label>
-          <input id="idea-contact" type="text" maxlength="80" placeholder="Để nhận phản hồi" class="mt-1.5 min-h-[42px] w-full rounded-xl border border-white/10 bg-[#0B101B] px-3.5 text-sm text-white placeholder:text-slate-500 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
-        </div>
-        <div>
-          <label for="idea-text" class="block text-xs font-semibold text-slate-300">Ý tưởng game hoặc góp ý</label>
-          <input id="idea-text" type="text" required maxlength="300" placeholder="VD: Làm game thủ thành hoặc giải đố..." class="mt-1.5 min-h-[42px] w-full rounded-xl border border-white/10 bg-[#0B101B] px-3.5 text-sm text-white placeholder:text-slate-500 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
-        </div>
-        <button id="idea-submit" type="submit" class="min-h-[42px] rounded-xl bg-emerald-600 px-5 text-xs font-bold text-white transition hover:bg-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:opacity-50">Gửi ý tưởng</button>
-      </form>
-      <p id="idea-message" class="mt-2.5 hidden text-xs" role="status"></p>
-    </section>
-
-
-    <section id="idea-history" class="mt-6 rounded-2xl border border-white/10 bg-slate-900/60 p-5 backdrop-blur-sm sm:p-6">
-      <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <p class="text-xs font-semibold uppercase tracking-wider text-indigo-300">Hỗ trợ</p>
-          <h3 class="font-display mt-0.5 text-lg font-bold text-white">Lịch sử góp ý & trò chuyện</h3>
-          <p class="mt-1 text-sm text-slate-400">Các cuộc trò chuyện được lưu trên trình duyệt này.</p>
-        </div>
-        <button id="refresh-idea-history" type="button" class="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-slate-300 hover:bg-white/10">Làm mới</button>
-      </div>
-      <div id="idea-history-list" class="space-y-3">
-        <p class="text-sm text-slate-500">Đang tải lịch sử...</p>
-      </div>
-      <div id="visitor-chat" class="mt-4 hidden rounded-xl border border-white/10 bg-[#0B101B] p-3 sm:p-4">
-        <div class="mb-3 flex items-center justify-between gap-2">
-          <h4 id="visitor-chat-title" class="font-bold text-sm text-white">Cuộc trò chuyện</h4>
-          <button id="visitor-chat-close" type="button" class="text-xs text-slate-400 hover:text-white">Đóng</button>
-        </div>
-        <div id="visitor-chat-messages" class="max-h-80 space-y-3 overflow-y-auto"></div>
-        <form id="visitor-chat-form" class="mt-3 flex gap-2">
-          <input id="visitor-chat-input" type="text" maxlength="1000" required placeholder="Nhập tin nhắn..." class="min-w-0 flex-1 rounded-xl border border-white/10 bg-slate-900 px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-indigo-400 focus:outline-none" />
-          <button id="visitor-chat-send" type="submit" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-500">Gửi</button>
-        </form>
-        <p id="visitor-chat-status" class="mt-2 text-xs text-slate-400" role="status"></p>
-      </div>
-    </section>
-
-    <section id="author-info" class="mt-6 rounded-2xl border border-white/10 bg-slate-900/60 p-5 backdrop-blur-sm sm:p-6">
-      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div class="flex items-start gap-4">
-          <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 font-display text-base font-bold text-white ring-1 ring-white/20">
-            QT
+    <div class="mt-14 grid gap-6 border-t border-zinc-800/80 pt-10 lg:grid-cols-2">
+      <section id="idea-section" class="rounded-xl border border-zinc-800 bg-[#13151A] p-5 sm:p-6">
+        <h2 class="text-base font-bold text-white">Góp ý &amp; ý tưởng game mới</h2>
+        <p class="mt-1 text-xs text-zinc-400">Gửi riêng tới tác giả. Để lại Email/Zalo nếu bạn muốn nhận phản hồi.</p>
+        <form id="idea-form" class="mt-4 space-y-3">
+          <div class="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label for="idea-name" class="block text-xs font-medium text-zinc-400">Tên bạn (tùy chọn)</label>
+              <input id="idea-name" type="text" maxlength="40" placeholder="Ẩn danh" class="mt-1.5 min-h-[40px] w-full rounded-lg border border-zinc-800 bg-[#0C0D10] px-3 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-zinc-600 focus:outline-none" />
+            </div>
+            <div>
+              <label for="idea-contact" class="block text-xs font-medium text-zinc-400">Email / Zalo (tùy chọn)</label>
+              <input id="idea-contact" type="text" maxlength="80" placeholder="Để nhận phản hồi" class="mt-1.5 min-h-[40px] w-full rounded-lg border border-zinc-800 bg-[#0C0D10] px-3 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-zinc-600 focus:outline-none" />
+            </div>
           </div>
           <div>
-            <p class="text-xs font-semibold uppercase tracking-wider text-indigo-300">Tác giả</p>
-            <h3 class="font-display mt-0.5 text-lg font-bold text-white">Quyet Thang</h3>
-            <p class="mt-1 text-sm text-slate-400">Phát triển và chia sẻ các game web tại TQ Arcade.</p>
+            <label for="idea-text" class="block text-xs font-medium text-zinc-400">Ý tưởng hoặc góp ý</label>
+            <input id="idea-text" type="text" required maxlength="300" placeholder="VD: Làm game thủ thành hoặc giải đố..." class="mt-1.5 min-h-[42px] w-full rounded-lg border border-zinc-800 bg-[#0C0D10] px-3 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-zinc-600 focus:outline-none" />
           </div>
+          <button id="idea-submit" type="submit" class="min-h-[40px] rounded-lg bg-lime-300 px-4 text-xs font-bold text-zinc-950 transition hover:bg-lime-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 disabled:opacity-50">Gửi ý tưởng</button>
+        </form>
+        <p id="idea-message" class="mt-3 hidden text-xs" role="status"></p>
+      </section>
+
+      <section id="idea-history" class="rounded-xl border border-zinc-800 bg-[#13151A] p-5 sm:p-6">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-white">Lịch sử góp ý &amp; trò chuyện</h2>
+            <p class="mt-1 text-xs text-zinc-400">Lưu riêng trên trình duyệt này.</p>
+          </div>
+          <button id="refresh-idea-history" type="button" class="rounded-md border border-zinc-800 bg-[#0C0D10] px-2.5 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-zinc-700 hover:text-white">Làm mới</button>
         </div>
-        <a href="mailto:thangquyet947@gmail.com" class="inline-flex items-center gap-2 self-start rounded-xl border border-white/10 bg-white/5 px-3.5 py-2 text-xs font-semibold text-slate-300 transition hover:border-white/20 hover:bg-white/10 hover:text-white sm:self-center">
-          <svg class="h-3.5 w-3.5 text-indigo-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
-          </svg>
-          thangquyet947@gmail.com
-        </a>
+        <div id="idea-history-list" class="mt-4 max-h-60 space-y-2 overflow-y-auto pr-1">
+          <p class="text-xs text-zinc-500">Đang tải lịch sử...</p>
+        </div>
+        <div id="visitor-chat" class="mt-4 hidden rounded-lg border border-zinc-800 bg-[#0C0D10] p-3.5">
+          <div class="mb-2.5 flex items-center justify-between gap-2 border-b border-zinc-800 pb-2">
+            <h4 id="visitor-chat-title" class="truncate text-xs font-semibold text-zinc-100">Cuộc trò chuyện</h4>
+            <button id="visitor-chat-close" type="button" class="text-xs text-zinc-400 hover:text-white">Đóng</button>
+          </div>
+          <div id="visitor-chat-messages" class="max-h-56 space-y-2 overflow-y-auto pr-1"></div>
+          <form id="visitor-chat-form" class="mt-3 flex gap-2">
+            <input id="visitor-chat-input" type="text" maxlength="1000" required placeholder="Nhập tin nhắn..." class="min-h-[38px] min-w-0 flex-1 rounded-lg border border-zinc-800 bg-[#14161B] px-3 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-zinc-600 focus:outline-none" />
+            <button id="visitor-chat-send" type="submit" class="min-h-[38px] rounded-lg bg-zinc-100 px-3.5 text-xs font-bold text-zinc-950 transition hover:bg-white">Gửi</button>
+          </form>
+          <p id="visitor-chat-status" class="mt-2 text-[11px] text-zinc-500" role="status"></p>
+        </div>
+      </section>
+    </div>
+
+    <section id="author-info" class="mt-6 flex flex-col gap-3 rounded-xl border border-zinc-800 bg-[#13151A] p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex items-center gap-3.5">
+        <div class="font-mono-ui flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg border border-zinc-700 bg-zinc-800 text-xs font-bold text-zinc-100">
+          QT
+        </div>
+        <div>
+          <h3 class="text-sm font-bold text-white">Quyet Thang</h3>
+          <p class="text-xs text-zinc-400">Tác giả &amp; phát triển game web tại TQ Arcade.</p>
+        </div>
       </div>
+      <a href="mailto:thangquyet947@gmail.com" class="font-mono-ui inline-flex items-center gap-2 self-start rounded-lg border border-zinc-800 bg-[#0C0D10] px-3 py-2 text-xs text-zinc-300 transition hover:border-zinc-700 hover:text-white sm:self-center">
+        thangquyet947@gmail.com
+      </a>
     </section>
   </main>
 
-  <footer class="border-t border-white/10 bg-[#090D16]/80 py-6 text-center text-xs text-slate-500">
-    TQ Arcade — Chọn bất kỳ game nào để mở trực tiếp trong trình duyệt.
+  <footer class="border-t border-zinc-800/80 py-5 text-center text-xs text-zinc-500">
+    TQ Arcade
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -195,7 +174,6 @@
     const empty = document.getElementById('empty-state');
     const countEl = document.getElementById('games-count');
     let games = [], activeCategory = 'Tất cả', searchTerm = '';
-    // Mã nhận diện riêng cho trình duyệt này; gửi kèm mỗi yêu cầu để RLS giới hạn dữ liệu.
     const visitorTokenKey = 'tq_arcade_visitor_token';
     let visitorToken = localStorage.getItem(visitorTokenKey);
     if (!visitorToken) {
@@ -217,39 +195,29 @@
       const filtered = games.filter(g => (activeCategory === 'Tất cả' || g.category === activeCategory) && (!searchTerm || g.title.toLowerCase().includes(searchTerm) || g.description.toLowerCase().includes(searchTerm)));
       empty.classList.toggle('hidden', filtered.length !== 0);
       if (games.length > 0) {
-        countEl.textContent = `${filtered.length} / ${games.length} game`;
+        countEl.textContent = `${filtered.length} / ${games.length} GAMES`;
         countEl.classList.remove('hidden');
       }
       grid.innerHTML = filtered.map(g => {
         const rawCover = String(g.cover_url || g.image_url || '').trim();
         const cover = /^(https?:\/\/|\/|data:image\/)/i.test(rawCover) ? rawCover : '';
         return `
-        <a href="${esc(g.url)}" target="_blank" rel="noopener noreferrer" class="game-card group flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-slate-900/75 backdrop-blur-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
-          <div class="relative flex h-40 items-end overflow-hidden bg-gradient-to-br ${esc(g.gradient || 'from-indigo-600 to-violet-900')} p-4 text-white">
-            ${cover ? `<img src="${esc(cover)}" alt="${esc(g.title)}" loading="lazy" class="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105" onerror="this.remove()" />` : `<div class="card-grid-overlay pointer-events-none absolute inset-0 opacity-60"></div>`}
-            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/15 to-transparent"></div>
-            <div class="relative z-10 flex w-full items-end justify-between gap-2">
-              <div class="flex h-11 w-11 items-center justify-center rounded-xl border border-white/20 bg-white/15 backdrop-blur-md transition duration-200 group-hover:scale-105 group-hover:bg-white/25">
-                <svg class="h-5 w-5 translate-x-0.5 text-white" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M8 5.14v14l11-7-11-7z"/>
-                </svg>
-              </div>
-              <span class="rounded-full border border-white/15 bg-black/35 px-3 py-1 text-[11px] font-semibold tracking-wide text-white backdrop-blur-md">${esc(g.category)}</span>
-            </div>
+        <a href="${esc(g.url)}" target="_blank" rel="noopener noreferrer" class="game-card group flex flex-col overflow-hidden rounded-xl border border-zinc-800 bg-[#13151A] focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400">
+          <div class="relative aspect-video w-full overflow-hidden border-b border-zinc-800/80 bg-gradient-to-br ${esc(g.gradient || 'from-zinc-800 to-zinc-950')}">
+            ${cover ? `<img src="${esc(cover)}" alt="${esc(g.title)}" loading="lazy" class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]" onerror="this.remove()" />` : ''}
+            <span class="font-mono-ui absolute left-3 top-3 rounded bg-black/75 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-zinc-200">${esc(g.category)}</span>
+            ${g.badge ? `<span class="font-mono-ui absolute right-3 top-3 rounded bg-lime-300 px-2 py-0.5 text-[10px] font-bold uppercase text-zinc-950">${esc(g.badge)}</span>` : ''}
           </div>
-          <div class="flex flex-1 flex-col justify-between p-4 sm:p-5">
+          <div class="flex flex-1 flex-col justify-between p-4">
             <div>
-              <div class="flex items-center justify-between gap-2">
-                <h3 class="font-display truncate text-base font-bold text-white transition group-hover:text-indigo-300">${esc(g.title)}</h3>
-                ${g.badge ? `<span class="flex-shrink-0 rounded-md border border-amber-400/25 bg-amber-500/15 px-2 py-0.5 text-[11px] font-bold text-amber-300">${esc(g.badge)}</span>` : ''}
-              </div>
-              <p class="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-400">${esc(g.description)}</p>
+              <h3 class="truncate text-base font-bold text-zinc-100 transition group-hover:text-lime-300">${esc(g.title)}</h3>
+              <p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-zinc-400">${esc(g.description)}</p>
             </div>
-            <div class="mt-4 flex items-center justify-between border-t border-white/10 pt-3 text-xs font-semibold">
-              <span class="truncate text-slate-500 font-normal">${esc(g.url.replace(/^https?:\/\//, ''))}</span>
-              <span class="inline-flex flex-shrink-0 items-center gap-1 text-emerald-400 transition group-hover:text-emerald-300">
-                Chơi ngay
-                <svg class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <div class="mt-4 flex items-center justify-between pt-3 border-t border-zinc-800/70 text-xs">
+              <span class="font-mono-ui truncate text-[11px] text-zinc-500">${esc(g.url.replace(/^https?:\/\//, ''))}</span>
+              <span class="inline-flex flex-shrink-0 items-center gap-1 font-semibold text-zinc-200 transition group-hover:text-lime-300">
+                Chơi
+                <svg class="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
                 </svg>
               </span>
@@ -262,13 +230,13 @@
     async function init() {
       if (!client) {
         status.textContent = 'Chưa cấu hình Supabase. Hãy điền Project URL và Publishable/anon key trong supabase-config.js.';
-        status.className = 'mt-6 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3.5 text-sm text-amber-200';
+        status.className = 'mt-6 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200';
         return;
       }
       const { data, error } = await client.from('games').select('*').order('created_at', { ascending: false });
       if (error) {
         status.textContent = 'Không tải được danh sách game: ' + error.message;
-        status.className = 'mt-6 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3.5 text-sm text-rose-200';
+        status.className = 'mt-6 rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200';
         return;
       }
       games = data || [];
@@ -276,8 +244,8 @@
       render();
     }
 
-    const activeCls = 'cat-btn min-h-[40px] rounded-xl bg-indigo-500 px-4 py-2 text-xs font-bold text-white shadow-lg shadow-indigo-500/25 transition';
-    const inactiveCls = 'cat-btn min-h-[40px] rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-300 transition hover:bg-white/10 hover:text-white';
+    const activeCls = 'cat-btn min-h-[38px] rounded-lg bg-zinc-100 px-3.5 py-1.5 text-xs font-semibold text-zinc-950 transition';
+    const inactiveCls = 'cat-btn min-h-[38px] rounded-lg border border-zinc-800 bg-[#14161B] px-3.5 py-1.5 text-xs font-medium text-zinc-400 transition hover:border-zinc-700 hover:text-zinc-100';
 
     document.getElementById('category-filters').addEventListener('click', e => {
       const b = e.target.closest('[data-cat]');
@@ -294,7 +262,7 @@
       render();
     });
 
-    // Mã trình duyệt được lưu trong localStorage; không cần tài khoản người chơi.\n    let activeVisitorIdea = null;
+    let activeVisitorIdea = null;
     const historyList = document.getElementById('idea-history-list');
     const visitorChat = document.getElementById('visitor-chat');
     const visitorMessages = document.getElementById('visitor-chat-messages');
@@ -302,27 +270,27 @@
     function showVisitorChatStatus(text, ok=false) {
       const el = document.getElementById('visitor-chat-status');
       el.textContent = text;
-      el.className = 'mt-2 text-xs ' + (ok ? 'text-emerald-300' : 'text-rose-300');
+      el.className = 'mt-2 text-[11px] ' + (ok ? 'text-zinc-400' : 'text-rose-400');
     }
     async function loadVisitorHistory() {
-      if (!client) { historyList.innerHTML = '<p class="text-sm text-slate-500">Chưa kết nối được máy chủ.</p>'; return; }
+      if (!client) { historyList.innerHTML = '<p class="text-xs text-zinc-500">Chưa kết nối được máy chủ.</p>'; return; }
       const { data, error } = await client.from('game_ideas').select('*').eq('visitor_token', visitorToken).order('created_at', { ascending: false });
       if (error) {
-        historyList.innerHTML = '<p class="text-sm text-rose-300">Không tải được lịch sử: ' + esc(error.message) + '</p>';
+        historyList.innerHTML = '<p class="text-xs text-rose-400">Không tải được lịch sử: ' + esc(error.message) + '</p>';
         return;
       }
       if (!data || !data.length) {
-        historyList.innerHTML = '<p class="text-sm text-slate-500">Bạn chưa gửi góp ý nào trên trình duyệt này.</p>';
+        historyList.innerHTML = '<p class="text-xs text-zinc-500">Bạn chưa gửi góp ý nào trên trình duyệt này.</p>';
         return;
       }
       historyList.innerHTML = data.map(item => `
-        <article class="rounded-xl border border-white/10 bg-[#0B101B] p-3">
-          <div class="flex flex-wrap items-start justify-between gap-2">
+        <article class="rounded-lg border border-zinc-800 bg-[#0C0D10] p-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="min-w-0 flex-1">
-              <p class="text-sm font-semibold text-white">${esc(item.idea)}</p>
-              <p class="mt-1 text-xs text-slate-500">${formatDate(item.created_at)}</p>
+              <p class="truncate text-xs font-medium text-zinc-100">${esc(item.idea)}</p>
+              <p class="font-mono-ui mt-0.5 text-[10px] text-zinc-500">${formatDate(item.created_at)}</p>
             </div>
-            <button type="button" data-open-visitor-idea="${esc(item.id)}" class="rounded-lg bg-indigo-500/15 px-3 py-1.5 text-xs font-bold text-indigo-300 hover:bg-indigo-500/25">Xem trò chuyện</button>
+            <button type="button" data-open-visitor-idea="${esc(item.id)}" class="rounded-md border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-[11px] font-semibold text-zinc-200 transition hover:border-zinc-500 hover:text-white">Mở chat</button>
           </div>
         </article>`).join('');
       historyList.querySelectorAll('[data-open-visitor-idea]').forEach(button => {
@@ -334,7 +302,7 @@
       activeVisitorIdea = idea;
       visitorChat.classList.remove('hidden');
       document.getElementById('visitor-chat-title').textContent = idea.idea.length > 48 ? idea.idea.slice(0, 48) + '…' : idea.idea;
-      visitorMessages.innerHTML = `<div class="flex justify-start"><div class="max-w-[90%] rounded-xl bg-slate-800 px-3 py-2 text-sm text-slate-100"><p class="mb-1 text-[10px] font-bold uppercase text-slate-400">Bạn · ${formatDate(idea.created_at)}</p>${esc(idea.idea)}</div></div>`;
+      visitorMessages.innerHTML = `<div class="flex justify-start"><div class="max-w-[90%] rounded-lg border border-zinc-800 bg-[#14161B] px-3 py-2 text-xs text-zinc-100"><p class="font-mono-ui mb-1 text-[10px] text-zinc-500">BẠN · ${formatDate(idea.created_at)}</p>${esc(idea.idea)}</div></div>`;
       const { data, error } = await client.from('game_idea_messages').select('*').eq('idea_id', idea.id).order('created_at', { ascending: true });
       if (error) {
         showVisitorChatStatus('Không tải được tin nhắn: ' + error.message);
@@ -342,10 +310,10 @@
       }
       (data || []).forEach(message => {
         const isAdmin = message.sender === 'admin';
-        visitorMessages.insertAdjacentHTML('beforeend', `<div class="flex ${isAdmin ? 'justify-end' : 'justify-start'}"><div class="max-w-[90%] rounded-xl ${isAdmin ? 'bg-indigo-600/25 text-indigo-100' : 'bg-slate-800 text-slate-100'} px-3 py-2 text-sm"><p class="mb-1 text-[10px] font-bold uppercase ${isAdmin ? 'text-indigo-300' : 'text-slate-400'}">${isAdmin ? 'Admin' : 'Bạn'} · ${formatDate(message.created_at)}</p>${esc(message.message)}</div></div>`);
+        visitorMessages.insertAdjacentHTML('beforeend', `<div class="flex ${isAdmin ? 'justify-end' : 'justify-start'}"><div class="max-w-[90%] rounded-lg ${isAdmin ? 'border border-lime-300/30 bg-lime-300/10 text-lime-100' : 'border border-zinc-800 bg-[#14161B] text-zinc-100'} px-3 py-2 text-xs"><p class="font-mono-ui mb-1 text-[10px] ${isAdmin ? 'text-lime-300' : 'text-zinc-500'}">${isAdmin ? 'ADMIN' : 'BẠN'} · ${formatDate(message.created_at)}</p>${esc(message.message)}</div></div>`);
       });
       visitorMessages.scrollTop = visitorMessages.scrollHeight;
-      showVisitorChatStatus('Tin nhắn được lưu tự động trên VibePlay.', true);
+      showVisitorChatStatus('Tin nhắn được lưu tự động trên TQ Arcade.', true);
     }
     document.getElementById('idea-form').addEventListener('submit', async e => {
       e.preventDefault();
@@ -361,11 +329,11 @@
       msgEl.classList.remove('hidden');
       if (error) {
         msgEl.textContent = 'Chưa gửi được góp ý: ' + error.message;
-        msgEl.className = 'mt-2.5 text-xs text-rose-300';
+        msgEl.className = 'mt-3 text-xs text-rose-400';
         return;
       }
       msgEl.textContent = 'Cảm ơn bạn! Góp ý đã được gửi. Bạn có thể xem phản hồi trong mục Lịch sử góp ý.';
-      msgEl.className = 'mt-2.5 text-xs text-emerald-300';
+      msgEl.className = 'mt-3 text-xs text-lime-300';
       e.target.reset();
       await loadVisitorHistory();
     });
